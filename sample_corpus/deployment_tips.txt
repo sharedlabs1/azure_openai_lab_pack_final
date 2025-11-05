@@ -1,0 +1,1 @@
+Use clear deployment names, enforce RBAC for keys, and track API version. For latency-sensitive apps, choose cost-efficient models like gpt-4o-mini with streaming.

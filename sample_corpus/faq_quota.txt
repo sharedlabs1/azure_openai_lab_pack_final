@@ -1,0 +1,1 @@
+Azure OpenAI quotas are allocated per subscription, region, and model family. Deployments consume assigned TPM/RPM.

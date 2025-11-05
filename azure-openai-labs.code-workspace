@@ -1,0 +1,155 @@
+{
+    "folders": [
+        {
+            "path": "."
+        }
+    ],
+    "settings": {
+        "python.defaultInterpreterPath": "./venv/bin/python",
+        "python.terminal.activateEnvironment": true,
+        "python.linting.enabled": true,
+        "python.linting.pylintEnabled": false,
+        "python.linting.flake8Enabled": true,
+        "python.formatting.provider": "black",
+        "python.analysis.autoImportCompletions": true,
+        "python.analysis.typeCheckingMode": "basic",
+        "files.associations": {
+            "*.env": "dotenv",
+            "*.env.example": "dotenv"
+        },
+        "files.exclude": {
+            "**/__pycache__": true,
+            "**/*.pyc": true,
+            "**/venv": false,
+            "**/.git": true,
+            "**/.DS_Store": true
+        },
+        "terminal.integrated.defaultProfile.windows": "Command Prompt",
+        "terminal.integrated.defaultProfile.osx": "zsh",
+        "terminal.integrated.defaultProfile.linux": "bash",
+        "explorer.confirmDelete": false,
+        "editor.formatOnSave": true,
+        "editor.codeActionsOnSave": {
+            "source.organizeImports": "explicit"
+        }
+    },
+    "extensions": {
+        "recommendations": [
+            "ms-python.python",
+            "ms-vscode.azure-account",
+            "ms-vscode.azurecli",
+            "ms-toolsai.jupyter",
+            "ms-python.flake8",
+            "ms-python.black-formatter",
+            "mikestead.dotenv"
+        ]
+    },
+    "launch": {
+        "version": "0.2.0",
+        "configurations": [
+            {
+                "name": "Python: Current File",
+                "type": "debugpy",
+                "request": "launch",
+                "program": "${file}",
+                "console": "integratedTerminal",
+                "justMyCode": false,
+                "envFile": "${workspaceFolder}/.env"
+            },
+            {
+                "name": "Python: Lab Template",
+                "type": "debugpy",
+                "request": "launch",
+                "program": "${workspaceFolder}/templates/${input:templateFile}",
+                "console": "integratedTerminal",
+                "justMyCode": false,
+                "envFile": "${workspaceFolder}/.env"
+            },
+            {
+                "name": "Validate Setup",
+                "type": "debugpy",
+                "request": "launch",
+                "program": "${workspaceFolder}/validate_setup.py",
+                "console": "integratedTerminal",
+                "justMyCode": false,
+                "envFile": "${workspaceFolder}/.env"
+            }
+        ],
+        "inputs": [
+            {
+                "id": "templateFile",
+                "description": "Which template file to run?",
+                "type": "pickString",
+                "options": [
+                    "chat_basic.py",
+                    "chat_cli_aad.py",
+                    "chat_streaming.py",
+                    "embeddings_rag_demo.py",
+                    "images_generate.py",
+                    "responses_api_demo.py"
+                ]
+            }
+        ]
+    },
+    "tasks": {
+        "version": "2.0.0",
+        "tasks": [
+            {
+                "label": "Install Requirements",
+                "type": "shell",
+                "command": "pip",
+                "args": ["install", "-r", "requirements.txt"],
+                "group": "build",
+                "presentation": {
+                    "echo": true,
+                    "reveal": "always",
+                    "focus": false,
+                    "panel": "shared"
+                },
+                "problemMatcher": []
+            },
+            {
+                "label": "Validate Setup",
+                "type": "shell",
+                "command": "python",
+                "args": ["validate_setup.py"],
+                "group": "test",
+                "presentation": {
+                    "echo": true,
+                    "reveal": "always",
+                    "focus": true,
+                    "panel": "shared"
+                },
+                "problemMatcher": []
+            },
+            {
+                "label": "Run Cost Tracker",
+                "type": "shell",
+                "command": "python",
+                "args": ["cost_tracker.py"],
+                "group": "test",
+                "presentation": {
+                    "echo": true,
+                    "reveal": "always",
+                    "focus": true,
+                    "panel": "shared"
+                },
+                "problemMatcher": []
+            },
+            {
+                "label": "Azure Login",
+                "type": "shell",
+                "command": "az",
+                "args": ["login"],
+                "group": "build",
+                "presentation": {
+                    "echo": true,
+                    "reveal": "always",
+                    "focus": true,
+                    "panel": "shared"
+                },
+                "problemMatcher": []
+            }
+        ]
+    }
+}

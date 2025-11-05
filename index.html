@@ -1,0 +1,2165 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Azure OpenAI Foundry — Lab Book (AAD auth)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, 'Helvetica Neue', Arial, 'Apple Color Emoji', 'Segoe UI Emoji'; }
+    .glass { background: rgba(255,255,255,0.08); backdrop-filter: blur(10px); }
+    .gradient { background: linear-gradient(135deg, #4f46e5, #9333ea 60%, #06b6d4); }
+    pre code { white-space: pre-wrap; word-wrap: break-word; }
+    .tag { padding: 0.15rem 0.6rem; border-radius: 9999px; background: rgba(255,255,255,0.08); font-size: 0.875rem; }
+    details > summary { list-style: none; }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-900 text-slate-100">
+  <header class="gradient p-8 md:p-12 shadow-xl">
+    <div class="max-w-6xl mx-auto">
+      <h1 class="text-3xl md:text-5xl font-extrabold">Azure OpenAI Foundry — Step‑by‑Step Lab Book</h1>
+      <p class="mt-4 text-slate-100/90 md:text-lg">Now using <b>Azure AD token authentication</b> with <code>DefaultAzureCredential</code>.</p>
+      
+      <div class="mt-4 p-4 bg-green-600/20 border border-green-500/30 rounded-2xl">
+        <h2 class="text-lg font-semibold text-green-200 mb-2">💰 Cost Information for Learners</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+          <div>
+            <span class="font-semibold text-green-300">Free to Learn:</span><br>
+            $200 Azure credit covers months of learning
+          </div>
+          <div>
+            <span class="font-semibold text-blue-300">These Labs Cost:</span><br>
+            ~$1 total (0.5% of your free credit)
+          </div>
+          <div>
+            <span class="font-semibold text-purple-300">After Free Period:</span><br>
+            Pay-as-you-go with spending controls
+          </div>
+        </div>
+      </div>
+      <div class="mt-6 flex flex-wrap gap-3">
+        <a href="azure_openai_lab_pack_final.zip" class="px-4 py-2 rounded-2xl bg-blue-600/20 hover:bg-blue-600/30 transition border border-blue-500/30" target="_blank">📥 Download Lab Pack</a>
+        <a href="#getting-started" class="px-4 py-2 rounded-2xl bg-green-600/20 hover:bg-green-600/30 transition border border-green-500/30">🌱 Start Here</a>
+        <a href="#azure-setup" class="px-4 py-2 rounded-2xl bg-white/10 hover:bg-white/20 transition">☁️ Azure Setup</a>
+        <a href="#lab1" class="px-4 py-2 rounded-2xl bg-white/10 hover:bg-white/20 transition">Lab 1: Setup & Deploy</a>
+        <a href="#lab2" class="px-4 py-2 rounded-2xl bg-white/10 hover:bg-white/20 transition">Lab 2: Chat & Streaming</a>
+        <a href="#lab3" class="px-4 py-2 rounded-2xl bg-white/10 hover:bg-white/20 transition">Lab 3: Embeddings & RAG</a>
+        <a href="#lab4" class="px-4 py-2 rounded-2xl bg-white/10 hover:bg-white/20 transition">Lab 4: Images</a>
+        <a href="#lab5" class="px-4 py-2 rounded-2xl bg-white/10 hover:bg-white/20 transition">Lab 5: Responses API</a>
+        <a href="#lab6" class="px-4 py-2 rounded-2xl bg-white/10 hover:bg-white/20 transition">Lab 6: Production & Analysis</a>
+      </div>
+    </div>
+  </header>
+  <main class="max-w-6xl mx-auto p-6 md:p-10 space-y-12">
+    <!-- GETTING STARTED FROM ZERO -->
+    <section id="getting-started" class="glass rounded-3xl p-6 md:p-8 ring-1 ring-white/10 bg-gradient-to-r from-emerald-900/20 to-teal-900/20">
+      <h2 class="text-2xl md:text-3xl font-bold flex items-center">
+        <span class="mr-3">🌱</span>Complete Beginner's Guide to Azure OpenAI Foundry
+      </h2>
+      <p class="mt-2 text-slate-200/90">Start here if you're completely new to Azure. We'll guide you through every step from creating your first Azure account to running AI models.</p>
+      
+      <div class="mt-6 p-4 bg-blue-900/30 border-l-4 border-blue-500 rounded">
+        <h3 class="font-semibold text-blue-200 mb-2">📚 What You'll Learn</h3>
+        <ul class="list-disc pl-6 space-y-1 text-blue-200/90">
+          <li>How to create and set up your Azure account from scratch</li>
+          <li>Understanding Azure subscriptions, resource groups, and billing</li>
+          <li>How to request and get access to Azure OpenAI services</li>
+          <li>Setting up Azure OpenAI Foundry (the new unified platform)</li>
+          <li>Deploying and managing AI models</li>
+          <li>Building your first AI applications with proper authentication</li>
+        </ul>
+      </div>
+
+      <div class="mt-6 space-y-6">
+        <details class="bg-black/20 rounded-xl p-4" open>
+          <summary class="cursor-pointer select-none font-semibold text-lg">🎯 Step 0: Understanding Azure Basics (5 minutes read)</summary>
+          <div class="mt-4 space-y-4">
+            <div class="bg-gray-800/50 p-4 rounded-lg">
+              <h4 class="font-semibold text-gray-200 mb-2">What is Microsoft Azure?</h4>
+              <p class="text-slate-200/90">Azure is Microsoft's cloud computing platform. Think of it as renting powerful computers and services from Microsoft instead of buying and managing your own servers.</p>
+            </div>
+            
+            <div class="bg-purple-900/30 p-4 rounded-lg">
+              <h4 class="font-semibold text-purple-200 mb-2">What is Azure OpenAI Foundry?</h4>
+              <p class="text-slate-200/90">Azure OpenAI Foundry is Microsoft's new unified platform that combines Azure OpenAI Service with Azure AI Studio. It provides a single interface to:</p>
+              <ul class="list-disc pl-6 mt-2 space-y-1">
+                <li>Deploy and manage AI models (like ChatGPT, GPT-4, DALL-E)</li>
+                <li>Build AI applications with a visual interface</li>
+                <li>Monitor and analyze your AI usage</li>
+                <li>Collaborate with team members on AI projects</li>
+              </ul>
+            </div>
+
+            <div class="bg-green-900/30 p-4 rounded-lg">
+              <h4 class="font-semibold text-green-200 mb-2">💰 What will this cost?</h4>
+              <div class="space-y-3">
+                <div class="bg-emerald-800/40 p-3 rounded">
+                  <h5 class="font-semibold text-emerald-200">✅ Completely FREE during learning:</h5>
+                  <ul class="list-disc pl-6 space-y-1 text-emerald-200/90">
+                    <li><strong>Azure Free Account:</strong> $200 credit for 30 days (more than enough for learning)</li>
+                    <li><strong>Resource creation:</strong> No cost to create Azure OpenAI resources</li>
+                    <li><strong>Model deployments:</strong> No cost to deploy models</li>
+                    <li><strong>Azure AI Foundry Studio:</strong> No additional charges for the interface</li>
+                    <li><strong>Authentication & RBAC:</strong> Built-in security features are free</li>
+                  </ul>
+                </div>
+                
+                <div class="bg-blue-800/40 p-3 rounded">
+                  <h5 class="font-semibold text-blue-200">💡 Actual usage costs (covered by $200 credit):</h5>
+                  <ul class="list-disc pl-6 space-y-1 text-blue-200/90">
+                    <li><strong>These labs total cost:</strong> $0.50 - $2.00 (well within free credit)</li>
+                    <li><strong>GPT-4o-mini:</strong> $0.15 per 1M input tokens (~$0.0001 per typical chat)</li>
+                    <li><strong>Text embeddings:</strong> $0.13 per 1M tokens (~$0.0001 per document)</li>
+                    <li><strong>DALL-E 3 images:</strong> $0.04 per image</li>
+                    <li><strong>Storage & networking:</strong> <$0.01 for these labs</li>
+                  </ul>
+                </div>
+                
+                <div class="bg-amber-800/40 p-3 rounded">
+                  <h5 class="font-semibold text-amber-200">⚠️ Important notes about "free":</h5>
+                  <ul class="list-disc pl-6 space-y-1 text-amber-200/90">
+                    <li><strong>No "forever free" tier:</strong> Azure OpenAI is a premium service with usage-based pricing</li>
+                    <li><strong>Free credits expire:</strong> $200 credit lasts 30 days or until consumed</li>
+                    <li><strong>Credit card required:</strong> For identity verification (won't be charged during free period)</li>
+                    <li><strong>After free period:</strong> You'll need to upgrade to pay-as-you-go (can set spending limits)</li>
+                  </ul>
+                </div>
+                
+                <div class="bg-purple-800/40 p-3 rounded">
+                  <h5 class="font-semibold text-purple-200">🎯 Cost management tips:</h5>
+                  <ul class="list-disc pl-6 space-y-1 text-purple-200/90">
+                    <li><strong>Set spending alerts:</strong> Get notified at $50, $100, $150 usage</li>
+                    <li><strong>Use gpt-4o-mini:</strong> 60x cheaper than GPT-4 for most tasks</li>
+                    <li><strong>Monitor usage:</strong> Track costs in Azure Portal daily</li>
+                    <li><strong>Delete resources:</strong> Clean up when done learning (we'll show you how)</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        </details>
+
+        <details class="bg-black/20 rounded-xl p-4">
+          <summary class="cursor-pointer select-none font-semibold text-lg">🆕 Step 1: Create Your Azure Account (10 minutes)</summary>
+          <div class="mt-4 space-y-4">
+            <div class="bg-indigo-900/30 p-4 rounded-lg">
+              <h4 class="font-semibold text-indigo-200 mb-3">1.1 Sign Up for Azure Free Account</h4>
+              <ol class="list-decimal pl-6 space-y-2 text-slate-200/90">
+                <li>Go to <a href="https://azure.microsoft.com/free/" class="text-blue-400 hover:text-blue-300" target="_blank">azure.microsoft.com/free</a></li>
+                <li>Click the green "Start free" button</li>
+                <li>Sign in with your Microsoft account or create a new one</li>
+                <li>Fill out the registration form:
+                  <ul class="list-disc pl-6 mt-2 space-y-1">
+                    <li><strong>Phone verification:</strong> Enter your phone number for SMS verification</li>
+                    <li><strong>Identity verification:</strong> Provide a credit card (won't be charged during free period)</li>
+                    <li><strong>Agreement:</strong> Review and accept the terms</li>
+                  </ul>
+                </li>
+                <li>Wait for account activation (usually immediate)</li>
+              </ol>
+            </div>
+
+            <div class="bg-teal-900/30 p-4 rounded-lg">
+              <h4 class="font-semibold text-teal-200 mb-3">1.2 Verify Your Account Setup</h4>
+              <ol class="list-decimal pl-6 space-y-2 text-slate-200/90">
+                <li>You should receive a welcome email from Microsoft Azure</li>
+                <li>Log in to <a href="https://portal.azure.com" class="text-blue-400 hover:text-blue-300" target="_blank">portal.azure.com</a></li>
+                <li>You should see the Azure Portal dashboard</li>
+                <li>Look for your free credits in the top-right corner (should show $200)</li>
+              </ol>
+            </div>
+
+            <div class="mt-3 p-3 bg-yellow-900/30 border-l-4 border-yellow-500 rounded">
+              <p class="text-yellow-200"><strong>💡 Helpful Tip:</strong> Keep your Azure login credentials safe! You'll use them throughout these labs. Consider using a password manager.</p>
+            </div>
+          </div>
+        </details>
+
+        <details class="bg-black/20 rounded-xl p-4">
+          <summary class="cursor-pointer select-none font-semibold text-lg">🛠️ Step 2: Install Required Tools (15 minutes)</summary>
+          <div class="mt-4 space-y-4">
+            <div class="bg-blue-900/30 p-4 rounded-lg">
+              <h4 class="font-semibold text-blue-200 mb-3">2.1 Install Azure CLI (Command Line Interface)</h4>
+              <p class="text-slate-200/90 mb-3">The Azure CLI lets you manage Azure resources from your computer's terminal.</p>
+              
+              <div class="space-y-3">
+                <div>
+                  <h5 class="font-semibold text-blue-300">For macOS:</h5>
+<pre class="mt-1 bg-black/40 p-3 rounded-lg overflow-x-auto"><code># Option 1: Using Homebrew (recommended)
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+brew install azure-cli
+
+# Option 2: Direct download
+curl -L https://aka.ms/InstallAzureCli | bash</code></pre>
+                </div>
+                
+                <div>
+                  <h5 class="font-semibold text-blue-300">For Windows:</h5>
+<pre class="mt-1 bg-black/40 p-3 rounded-lg overflow-x-auto"><code># Option 1: Using Windows Package Manager
+winget install Microsoft.AzureCLI
+
+# Option 2: Download installer from:
+# https://aka.ms/installazurecliwindows</code></pre>
+                </div>
+                
+                <div>
+                  <h5 class="font-semibold text-blue-300">For Linux (Ubuntu/Debian):</h5>
+<pre class="mt-1 bg-black/40 p-3 rounded-lg overflow-x-auto"><code>curl -sL https://aka.ms/InstallAzureCLIDeb | sudo bash</code></pre>
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-purple-900/30 p-4 rounded-lg">
+              <h4 class="font-semibold text-purple-200 mb-3">2.2 Verify Azure CLI Installation</h4>
+<pre class="bg-black/40 p-3 rounded-lg overflow-x-auto"><code># Check if Azure CLI is installed
+az --version
+
+# You should see output like:
+# azure-cli    2.64.0
+# core         2.64.0
+# telemetry    1.1.0</code></pre>
+            </div>
+
+            <div class="bg-green-900/30 p-4 rounded-lg">
+              <h4 class="font-semibold text-green-200 mb-3">2.3 Install Python (if not already installed)</h4>
+              <p class="text-slate-200/90 mb-3">We'll use Python to build our AI applications.</p>
+              
+              <div class="space-y-3">
+                <div>
+                  <h5 class="font-semibold text-green-300">Check if Python is already installed:</h5>
+<pre class="mt-1 bg-black/40 p-3 rounded-lg overflow-x-auto"><code>python3 --version
+# or
+python --version
+
+# You need Python 3.8 or higher</code></pre>
+                </div>
+                
+                <div>
+                  <h5 class="font-semibold text-green-300">If Python is not installed:</h5>
+                  <ul class="list-disc pl-6 space-y-1 text-slate-200/90">
+                    <li><strong>macOS:</strong> <code>brew install python3</code></li>
+                    <li><strong>Windows:</strong> Download from <a href="https://python.org" class="text-blue-400">python.org</a> or use <code>winget install Python.Python.3</code></li>
+                    <li><strong>Linux:</strong> <code>sudo apt install python3 python3-pip</code></li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        </details>
+
+        <details class="bg-black/20 rounded-xl p-4">
+          <summary class="cursor-pointer select-none font-semibold text-lg">🔑 Step 3: Connect Azure CLI to Your Account (5 minutes)</summary>
+          <div class="mt-4 space-y-4">
+            <div class="bg-indigo-900/30 p-4 rounded-lg">
+              <h4 class="font-semibold text-indigo-200 mb-3">3.1 Login to Azure via CLI</h4>
+<pre class="bg-black/40 p-3 rounded-lg overflow-x-auto"><code># Login to your Azure account
+az login
+
+# This will:
+# 1. Open your web browser
+# 2. Ask you to sign in with your Azure account
+# 3. Show "You have logged in" message
+# 4. Close the browser automatically</code></pre>
+
+              <p class="text-slate-200/90 mt-3"><strong>What happens:</strong> Your browser will open and ask you to sign in. Use the same account you created in Step 1.</p>
+            </div>
+
+            <div class="bg-teal-900/30 p-4 rounded-lg">
+              <h4 class="font-semibold text-teal-200 mb-3">3.2 Verify Your Login</h4>
+<pre class="bg-black/40 p-3 rounded-lg overflow-x-auto"><code># Check which account you're logged in with
+az account show
+
+# List all your subscriptions
+az account list --output table
+
+# You should see your subscription with "True" in the IsDefault column</code></pre>
+            </div>
+
+            <div class="mt-3 p-3 bg-green-900/30 border-l-4 border-green-500 rounded">
+              <p class="text-green-200"><strong>✅ Success indicator:</strong> If you see your subscription information, you're successfully connected to Azure!</p>
+            </div>
+          </div>
+        </details>
+
+        <details class="bg-black/20 rounded-xl p-4">
+          <summary class="cursor-pointer select-none font-semibold text-lg">🎫 Step 4: Request Access to Azure OpenAI (1-3 business days)</summary>
+          <div class="mt-4 space-y-4">
+            <div class="bg-orange-900/30 p-4 rounded-lg">
+              <h4 class="font-semibold text-orange-200 mb-3">4.1 Why do I need special access?</h4>
+              <p class="text-slate-200/90">Azure OpenAI is a powerful service that Microsoft carefully controls. You need approval to ensure responsible AI use and prevent misuse.</p>
+            </div>
+
+            <div class="bg-red-900/30 p-4 rounded-lg">
+              <h4 class="font-semibold text-red-200 mb-3">4.2 Apply for Access</h4>
+              <ol class="list-decimal pl-6 space-y-2 text-slate-200/90">
+                <li>Go to <a href="https://aka.ms/oai/access" class="text-blue-400 hover:text-blue-300" target="_blank">aka.ms/oai/access</a></li>
+                <li>Click "Apply now" button</li>
+                <li>Fill out the form with these details:
+                  <div class="mt-2 bg-black/30 p-3 rounded">
+                    <strong>Sample responses for learning purposes:</strong>
+                    <ul class="list-disc pl-6 mt-2 space-y-1">
+                      <li><strong>Use case:</strong> "Learning and educational development with Azure OpenAI services"</li>
+                      <li><strong>Business justification:</strong> "Personal skill development and understanding AI integration in applications"</li>
+                      <li><strong>Expected usage:</strong> "Low volume - educational labs and testing (under 1000 requests/month)"</li>
+                      <li><strong>Industry:</strong> Choose "Education" or "Technology"</li>
+                    </ul>
+                  </div>
+                </li>
+                <li>Submit the application</li>
+                <li>Wait for approval email (usually 1-3 business days)</li>
+              </ol>
+            </div>
+
+            <div class="bg-yellow-900/30 p-4 rounded-lg">
+              <h4 class="font-semibold text-yellow-200 mb-3">4.3 What to do while waiting</h4>
+              <ul class="list-disc pl-6 space-y-1 text-slate-200/90">
+                <li>Continue with the local environment setup below</li>
+                <li>Read through the lab content to understand what you'll build</li>
+                <li>Familiarize yourself with the Azure Portal at <a href="https://portal.azure.com" class="text-blue-400">portal.azure.com</a></li>
+                <li>Watch Azure OpenAI tutorials on Microsoft Learn</li>
+              </ul>
+            </div>
+
+            <div class="mt-3 p-3 bg-blue-900/30 border-l-4 border-blue-500 rounded">
+              <p class="text-blue-200"><strong>📧 Approval email:</strong> You'll receive an email titled "Azure OpenAI Service Access Approved" when ready to proceed.</p>
+            </div>
+          </div>
+        </details>
+
+        <details class="bg-black/20 rounded-xl p-4">
+          <summary class="cursor-pointer select-none font-semibold text-lg">🏠 Step 5: Set Up Your Local Development Environment (10 minutes)</summary>
+          <div class="mt-4 space-y-4">
+            <div class="bg-purple-900/30 p-4 rounded-lg">
+              <h4 class="font-semibold text-purple-200 mb-3">5.1 Set Up the Lab Pack in VS Code</h4>
+              <div class="space-y-3">
+                <div class="bg-blue-800/40 p-3 rounded">
+                  <h5 class="font-semibold text-blue-300">If you have the ZIP file:</h5>
+                  <ol class="list-decimal pl-6 space-y-1 text-slate-200/90">
+                    <li>Extract the ZIP file to a dedicated folder (e.g., <code>~/azure-openai-labs/</code>)</li>
+                    <li>Open VS Code</li>
+                    <li><strong>Option A (Recommended):</strong> Open the workspace file:
+                      <ul class="list-disc pl-6 mt-1 space-y-1">
+                        <li>Click "File" → "Open Workspace from File..." or use <code>Ctrl+O</code></li>
+                        <li>Navigate to the extracted folder and select <code>azure-openai-labs.code-workspace</code></li>
+                        <li>Click "Open" - this loads pre-configured settings, extensions, and debug configurations!</li>
+                      </ul>
+                    </li>
+                    <li><strong>Option B:</strong> Open folder directly:
+                      <ul class="list-disc pl-6 mt-1 space-y-1">
+                        <li>Click "File" → "Open Folder..." or press <code>Ctrl+K Ctrl+O</code> (Windows/Linux) or <code>Cmd+K Cmd+O</code> (Mac)</li>
+                        <li>Navigate to and select the extracted <code>azure_openai_lab_pack_final</code> folder</li>
+                        <li>Click "Select Folder" to open the entire lab pack in VS Code</li>
+                      </ul>
+                    </li>
+                  </ol>
+                </div>
+                
+                <div class="bg-green-800/40 p-3 rounded">
+                  <h5 class="font-semibold text-green-300">If you need to download first:</h5>
+                  <ol class="list-decimal pl-6 space-y-1 text-slate-200/90">
+                    <li>Download from one of these sources:
+                      <ul class="list-disc pl-6 mt-1 space-y-1">
+                        <li><a href="https://github.com/your-username/azure-openai-lab-pack/releases/latest/download/azure_openai_lab_pack_final.zip" class="text-blue-400 hover:text-blue-300" target="_blank">Direct Download (Latest Release)</a></li>
+                        <li><a href="https://github.com/your-username/azure-openai-lab-pack" class="text-blue-400 hover:text-blue-300" target="_blank">GitHub Repository</a> - Click "Code" → "Download ZIP"</li>
+                      </ul>
+                    </li>
+                    <li>Extract the downloaded ZIP file</li>
+                    <li>Follow the "If you have the ZIP file" steps above</li>
+                  </ol>
+                </div>
+                
+                <div class="bg-amber-800/40 p-3 rounded">
+                  <h5 class="font-semibold text-amber-300">VS Code Setup Tips:</h5>
+                  <ul class="list-disc pl-6 space-y-1 text-slate-200/90">
+                    <li><strong>Install Python Extension:</strong> Go to Extensions (Ctrl+Shift+X) and install "Python" by Microsoft</li>
+                    <li><strong>Trust the workspace:</strong> When prompted, click "Yes, I trust the authors"</li>
+                    <li><strong>Select Python interpreter:</strong> Press Ctrl+Shift+P, type "Python: Select Interpreter"</li>
+                    <li><strong>Open integrated terminal:</strong> Press Ctrl+` (backtick) or View → Terminal</li>
+                  </ul>
+                </div>
+              </div>
+              
+              <div class="mt-3">
+                <h5 class="font-semibold text-purple-300">Navigate in VS Code:</h5>
+<pre class="mt-2 bg-black/40 p-3 rounded-lg overflow-x-auto"><code># Open integrated terminal in VS Code (Ctrl+` or View → Terminal)
+# You should already be in the lab directory
+
+# Verify you're in the right place
+pwd
+ls -la
+
+# You should see files like:
+# index.html, README.md, requirements.txt, templates/, etc.</code></pre>
+              </div>
+            </div>
+
+            <div class="bg-green-900/30 p-4 rounded-lg">
+              <h4 class="font-semibold text-green-200 mb-3">5.2 Configure VS Code for Azure OpenAI Development</h4>
+              <div class="space-y-3">
+                <div>
+                  <h5 class="font-semibold text-green-300">Essential VS Code Extensions:</h5>
+                  <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mt-2">
+                    <div class="bg-black/30 p-3 rounded">
+                      <strong>Python</strong> (Microsoft)<br>
+                      <code>ms-python.python</code><br>
+                      <small>IntelliSense, debugging, code formatting</small>
+                    </div>
+                    <div class="bg-black/30 p-3 rounded">
+                      <strong>Azure Account</strong> (Microsoft)<br>
+                      <code>ms-vscode.azure-account</code><br>
+                      <small>Azure authentication integration</small>
+                    </div>
+                    <div class="bg-black/30 p-3 rounded">
+                      <strong>Azure CLI Tools</strong> (Microsoft)<br>
+                      <code>ms-vscode.azurecli</code><br>
+                      <small>Azure CLI IntelliSense and snippets</small>
+                    </div>
+                    <div class="bg-black/30 p-3 rounded">
+                      <strong>Jupyter</strong> (Microsoft)<br>
+                      <code>ms-toolsai.jupyter</code><br>
+                      <small>For notebook-style experimentation</small>
+                    </div>
+                  </div>
+                </div>
+                
+                <div>
+                  <h5 class="font-semibold text-green-300">Install Extensions:</h5>
+<pre class="bg-black/40 p-3 rounded-lg overflow-x-auto"><code># Method 1: Through VS Code UI
+# Press Ctrl+Shift+X → Search for extension → Install
+
+# Method 2: Via Command Palette
+# Press Ctrl+Shift+P → Type "Extensions: Install Extensions"
+
+# Method 3: Via Command Line (if VS Code CLI is installed)
+code --install-extension ms-python.python
+code --install-extension ms-vscode.azure-account
+code --install-extension ms-vscode.azurecli
+code --install-extension ms-toolsai.jupyter</code></pre>
+                </div>
+                
+                <div>
+                  <h5 class="font-semibold text-green-300">VS Code Workspace Settings:</h5>
+                  <p class="text-slate-200/90 mb-2">Create <code>.vscode/settings.json</code> in your lab folder:</p>
+<pre class="bg-black/40 p-3 rounded-lg overflow-x-auto"><code>{
+    "python.defaultInterpreterPath": "./venv/bin/python",
+    "python.terminal.activateEnvironment": true,
+    "python.linting.enabled": true,
+    "python.linting.pylintEnabled": false,
+    "python.linting.flake8Enabled": true,
+    "python.formatting.provider": "black",
+    "files.associations": {
+        "*.env": "dotenv"
+    },
+    "terminal.integrated.defaultProfile.windows": "Command Prompt",
+    "terminal.integrated.defaultProfile.osx": "zsh",
+    "terminal.integrated.defaultProfile.linux": "bash"
+}</code></pre>
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-blue-900/30 p-4 rounded-lg">
+              <h4 class="font-semibold text-blue-200 mb-3">5.3 Create Python Virtual Environment in VS Code</h4>
+              <div class="space-y-3">
+                <p class="text-slate-200/90">A virtual environment keeps your project dependencies isolated and organized.</p>
+                
+                <div>
+                  <h5 class="font-semibold text-blue-300">Method 1: VS Code Integrated Terminal</h5>
+<pre class="bg-black/40 p-3 rounded-lg overflow-x-auto"><code># Open VS Code integrated terminal (Ctrl+` or View → Terminal)
+# Make sure you're in the lab pack directory
+
+# Create virtual environment
+python3 -m venv venv
+
+# Activate it based on your OS:
+# On macOS/Linux:
+source venv/bin/activate
+
+# On Windows:
+venv\Scripts\activate
+
+# You should see (venv) at the start of your terminal prompt</code></pre>
+                </div>
+                
+                <div>
+                  <h5 class="font-semibold text-blue-300">Method 2: VS Code Command Palette</h5>
+<pre class="bg-black/40 p-3 rounded-lg overflow-x-auto"><code># Press Ctrl+Shift+P (Cmd+Shift+P on Mac)
+# Type: "Python: Create Environment"
+# Select "Venv"
+# Choose your Python interpreter
+# VS Code will create and activate the environment automatically</code></pre>
+                </div>
+                
+                <div class="bg-green-800/30 p-3 rounded">
+                  <h5 class="font-semibold text-green-300">✅ Verification:</h5>
+                  <ul class="list-disc pl-6 space-y-1 text-slate-200/90">
+                    <li>Terminal prompt shows <code>(venv)</code> prefix</li>
+                    <li>VS Code status bar shows Python interpreter path</li>
+                    <li>You see a <code>venv/</code> folder in the file explorer</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-indigo-900/30 p-4 rounded-lg">
+              <h4 class="font-semibold text-indigo-200 mb-3">5.4 Install Required Python Packages</h4>
+              <div class="space-y-3">
+                <p class="text-slate-200/90">Install all dependencies needed for the Azure OpenAI labs.</p>
+                
+                <div>
+                  <h5 class="font-semibold text-indigo-300">In VS Code Terminal:</h5>
+<pre class="bg-black/40 p-3 rounded-lg overflow-x-auto"><code># Make sure your virtual environment is activated (you should see (venv))
+# Install all required packages
+pip install -r requirements.txt
+
+# This installs:
+# - openai (for Azure OpenAI API)
+# - azure-identity (for authentication) 
+# - python-dotenv (for environment variables)
+# - tiktoken (for token counting)
+# - and other dependencies</code></pre>
+                </div>
+                
+                <div class="bg-yellow-800/30 p-3 rounded">
+                  <h5 class="font-semibold text-yellow-300">💡 VS Code Tips:</h5>
+                  <ul class="list-disc pl-6 space-y-1 text-slate-200/90">
+                    <li><strong>Auto-select interpreter:</strong> VS Code should automatically detect your venv Python</li>
+                    <li><strong>Manual selection:</strong> Press Ctrl+Shift+P → "Python: Select Interpreter" → Choose venv version</li>
+                    <li><strong>IntelliSense:</strong> You'll get code completion for installed packages</li>
+                    <li><strong>Import suggestions:</strong> VS Code will suggest imports as you type</li>
+                  </ul>
+                </div>
+                
+                <div class="bg-green-800/30 p-3 rounded">
+                  <h5 class="font-semibold text-green-300">✅ Verify Installation:</h5>
+<pre class="bg-black/40 p-3 rounded-lg overflow-x-auto"><code># Test that packages are installed correctly
+python -c "import openai, azure.identity, dotenv; print('✅ All packages installed successfully!')"
+
+# Check installed packages
+pip list</code></pre>
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-purple-900/30 p-4 rounded-lg">
+              <h4 class="font-semibold text-purple-200 mb-3">5.5 Set Up Environment Variables in VS Code</h4>
+              <div class="space-y-3">
+                <div>
+                  <h5 class="font-semibold text-purple-300">Create .env file:</h5>
+<pre class="bg-black/40 p-3 rounded-lg overflow-x-auto"><code># In VS Code terminal or using File Explorer
+cp env.example .env
+
+# Or in VS Code: Right-click → New File → name it ".env"</code></pre>
+                </div>
+                
+                <div>
+                  <h5 class="font-semibold text-purple-300">Edit in VS Code:</h5>
+                  <ol class="list-decimal pl-6 space-y-1 text-slate-200/90">
+                    <li>Click on <code>.env</code> in VS Code file explorer</li>
+                    <li>VS Code will open it with syntax highlighting</li>
+                    <li>You'll fill in the actual values after creating your Azure OpenAI resource</li>
+                    <li>The file should look like this:</li>
+                  </ol>
+<pre class="bg-black/40 p-3 rounded-lg overflow-x-auto"><code>AZURE_OPENAI_ENDPOINT=https://your-resource.openai.azure.com
+AZURE_OPENAI_DEPLOYMENT=chat-gpt4o-mini
+AZURE_OPENAI_EMBEDDINGS_DEPLOYMENT=text-embedding-3-large
+AZURE_OPENAI_IMAGE_DEPLOYMENT=dall-e-3
+# AZURE_OPENAI_API_KEY=your-key (optional)</code></pre>
+                </div>
+                
+                <div class="bg-amber-800/30 p-3 rounded">
+                  <h5 class="font-semibold text-amber-300">🔒 Security Note:</h5>
+                  <p class="text-slate-200/90">VS Code will automatically add <code>.env</code> to <code>.gitignore</code> suggestions to keep your secrets safe if you use version control.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-3 p-3 bg-green-900/30 border-l-4 border-green-500 rounded">
+              <p class="text-green-200"><strong>🎉 Environment Ready:</strong> Your local development environment is now set up! Next, we'll create your Azure OpenAI resource.</p>
+            </div>
+          </div>
+        </details>
+
+        <details class="bg-black/20 rounded-xl p-4">
+          <summary class="cursor-pointer select-none font-semibold text-lg">💰 Free Alternatives & Cost-Saving Options</summary>
+          <div class="mt-4 space-y-4">
+            <div class="bg-green-800/40 p-4 rounded-lg">
+              <h4 class="font-semibold text-green-200 mb-2">🆓 Truly Free AI Options (for practice)</h4>
+              <p class="text-slate-200/90 mb-3">If you want to practice AI concepts without any cost, consider these alternatives first:</p>
+              <ul class="list-disc pl-6 space-y-2 text-slate-200/90">
+                <li><strong>OpenAI Free Tier:</strong> Limited free access to ChatGPT at <a href="https://chat.openai.com" class="text-blue-400">chat.openai.com</a></li>
+                <li><strong>Google AI Studio:</strong> Free Gemini API quota at <a href="https://aistudio.google.com" class="text-blue-400">aistudio.google.com</a></li>
+                <li><strong>Hugging Face:</strong> Free model inference at <a href="https://huggingface.co" class="text-blue-400">huggingface.co</a></li>
+                <li><strong>Anthropic Claude:</strong> Free tier available at <a href="https://claude.ai" class="text-blue-400">claude.ai</a></li>
+                <li><strong>Local models:</strong> Run Ollama or similar tools on your computer</li>
+              </ul>
+            </div>
+
+            <div class="bg-blue-800/40 p-4 rounded-lg">
+              <h4 class="font-semibold text-blue-200 mb-2">💡 Why Choose Azure OpenAI Despite Costs?</h4>
+              <ul class="list-disc pl-6 space-y-1 text-slate-200/90">
+                <li><strong>Enterprise features:</strong> Advanced security, compliance, and governance</li>
+                <li><strong>Integration:</strong> Seamless connection with other Azure services</li>
+                <li><strong>Reliability:</strong> Enterprise SLA and support</li>
+                <li><strong>Latest models:</strong> Access to newest GPT-4, DALL-E versions</li>
+                <li><strong>Professional skills:</strong> Learn enterprise AI development</li>
+                <li><strong>Career value:</strong> Azure AI skills are highly valued in the job market</li>
+              </ul>
+            </div>
+
+            <div class="bg-orange-800/40 p-4 rounded-lg">
+              <h4 class="font-semibold text-orange-200 mb-2">🎯 Maximize Your $200 Free Credit</h4>
+              <div class="space-y-3">
+                <div>
+                  <h5 class="font-semibold text-orange-300">Smart Usage Strategy:</h5>
+                  <ul class="list-disc pl-6 space-y-1 text-slate-200/90">
+                    <li><strong>Start with gpt-4o-mini:</strong> 60x cheaper than GPT-4, great for learning</li>
+                    <li><strong>Use short prompts:</strong> Fewer tokens = lower cost</li>
+                    <li><strong>Limit max_tokens:</strong> Set reasonable response limits (50-200 tokens for testing)</li>
+                    <li><strong>Batch similar requests:</strong> More efficient than individual calls</li>
+                    <li><strong>Clean up regularly:</strong> Delete unused deployments and resources</li>
+                  </ul>
+                </div>
+                
+                <div>
+                  <h5 class="font-semibold text-orange-300">Expected Usage for These Labs:</h5>
+                  <div class="bg-black/30 p-3 rounded grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <div>
+                      <strong>Lab 1-2 (Chat):</strong> ~10,000 tokens = $0.15<br>
+                      <strong>Lab 3 (RAG):</strong> ~20,000 tokens = $0.30<br>
+                      <strong>Lab 4 (Images):</strong> ~5 images = $0.20
+                    </div>
+                    <div>
+                      <strong>Lab 5 (Responses):</strong> ~5,000 tokens = $0.08<br>
+                      <strong>Lab 6 (Testing):</strong> ~10,000 tokens = $0.15<br>
+                      <strong>Total Estimated Cost:</strong> <strong>$0.88</strong>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-purple-800/40 p-4 rounded-lg">
+              <h4 class="font-semibold text-purple-200 mb-2">🔧 Set Up Cost Controls</h4>
+              <p class="text-slate-200/90 mb-3">Protect yourself from unexpected charges:</p>
+              <ol class="list-decimal pl-6 space-y-2 text-slate-200/90">
+                <li><strong>Set spending alerts:</strong>
+<pre class="mt-2 bg-black/40 p-3 rounded-lg overflow-x-auto"><code># Create budget alert at $50
+az consumption budget create \
+  --account-name "azure-openai-budget" \
+  --amount 50 \
+  --category Cost \
+  --time-grain Monthly \
+  --time-period "2024-11-01" "2024-12-31"</code></pre></li>
+                <li><strong>Monitor daily:</strong> Check costs in Azure Portal > Cost Management</li>
+                <li><strong>Set deployment quotas:</strong> Limit tokens per minute (TPM) on deployments</li>
+                <li><strong>Use resource tags:</strong> Track spending by project/lab</li>
+              </ol>
+            </div>
+
+            <div class="bg-red-800/40 p-4 rounded-lg">
+              <h4 class="font-semibold text-red-200 mb-2">🚨 What if I Don't Want to Spend Money?</h4>
+              <div class="space-y-3">
+                <div>
+                  <h5 class="font-semibold text-red-300">Option 1: Use the $200 credit wisely</h5>
+                  <p class="text-slate-200/90">The $200 credit will last months for learning if used carefully. Total lab cost is under $1.</p>
+                </div>
+                
+                <div>
+                  <h5 class="font-semibold text-red-300">Option 2: Learn the concepts without running code</h5>
+                  <ul class="list-disc pl-6 space-y-1 text-slate-200/90">
+                    <li>Read through all the lab code and explanations</li>
+                    <li>Use Azure AI Foundry Playground for visual testing (minimal cost)</li>
+                    <li>Practice with free alternatives first</li>
+                    <li>Apply for Azure for Students (additional free credits)</li>
+                  </ul>
+                </div>
+                
+                <div>
+                  <h5 class="font-semibold text-red-300">Option 3: Academic programs</h5>
+                  <ul class="list-disc pl-6 space-y-1 text-slate-200/90">
+                    <li><strong>Azure for Students:</strong> $100 credit, no credit card required</li>
+                    <li><strong>GitHub Student Pack:</strong> May include Azure credits</li>
+                    <li><strong>Microsoft Learn:</strong> Some free sandbox environments</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        </details>
+
+        <details class="bg-black/20 rounded-xl p-4">
+          <summary class="cursor-pointer select-none font-semibold text-lg">⏳ What to do if you're waiting for Azure OpenAI access</summary>
+          <div class="mt-4 space-y-3">
+            <div class="bg-blue-900/30 p-4 rounded-lg">
+              <h4 class="font-semibold text-blue-200 mb-2">📚 Learn While You Wait</h4>
+              <ul class="list-disc pl-6 space-y-1 text-slate-200/90">
+                <li>Explore the Azure Portal: <a href="https://portal.azure.com" class="text-blue-400">portal.azure.com</a></li>
+                <li>Read about Azure OpenAI: <a href="https://docs.microsoft.com/azure/cognitive-services/openai/" class="text-blue-400">Azure OpenAI Documentation</a></li>
+                <li>Try Azure AI services that don't require special approval</li>
+                <li>Set up your development environment (Step 5 above)</li>
+                <li>Read through the lab code to understand what you'll build</li>
+              </ul>
+            </div>
+            
+            <div class="bg-yellow-900/30 p-4 rounded-lg">
+              <h4 class="font-semibold text-yellow-200 mb-2">🔄 Check Application Status</h4>
+              <p class="text-slate-200/90">You can check your application status by visiting the same application link and logging in with your Azure account.</p>
+            </div>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- AZURE SETUP SECTION -->
+    <section id="azure-setup" class="glass rounded-3xl p-6 md:p-8 ring-1 ring-white/10 bg-gradient-to-r from-blue-900/20 to-purple-900/20">
+      <h2 class="text-2xl md:text-3xl font-bold flex items-center">
+        <span class="mr-3">☁️</span>Azure OpenAI Foundry Setup & Model Deployment
+      </h2>
+      <p class="mt-2 text-slate-200/90">Now that you have Azure access approved, let's create your Azure OpenAI Foundry workspace and deploy AI models.</p>
+      
+      <div class="mt-4 p-4 bg-green-900/30 border-l-4 border-green-500 rounded">
+        <h3 class="font-semibold text-green-200 mb-2">📋 Prerequisites Checklist</h3>
+        <ul class="list-disc pl-6 space-y-1 text-green-200/90">
+          <li>✅ Azure account created and verified ($200 free credit active)</li>
+          <li>✅ Azure CLI installed and logged in</li>
+          <li>✅ Azure OpenAI access approved (received approval email)</li>
+          <li>✅ Local development environment set up</li>
+          <li>✅ Understand costs: These labs will use ~$1 of your $200 free credit</li>
+        </ul>
+        <p class="mt-2 text-green-200"><strong>Haven't completed these?</strong> Go back to the <a href="#getting-started" class="text-green-300 underline">"Start Here"</a> section above.</p>
+      </div>
+      
+      <div class="mt-6 space-y-6">
+        <details class="bg-black/20 rounded-xl p-4">
+          <summary class="cursor-pointer select-none font-semibold text-lg">Step 1: Create Azure OpenAI Foundry Workspace</summary>
+          <div class="mt-4 space-y-3">
+            <div class="bg-blue-900/30 p-4 rounded-lg">
+              <h4 class="font-semibold text-blue-200 mb-2">What is Azure OpenAI Foundry?</h4>
+              <p class="text-slate-200/90">Azure OpenAI Foundry is the new unified experience that combines Azure OpenAI Service with Azure AI Studio. It provides:</p>
+              <ul class="list-disc pl-6 mt-2 space-y-1">
+                <li>Simplified model deployment and management</li>
+                <li>Visual AI application building tools</li>
+                <li>Integrated monitoring and analytics</li>
+                <li>Team collaboration features</li>
+              </ul>
+            </div>
+
+            <div class="bg-indigo-900/30 p-4 rounded-lg">
+              <h4 class="font-semibold text-indigo-200 mb-2">Method 1: Via Azure Portal (Recommended for beginners)</h4>
+              <ol class="list-decimal pl-6 space-y-2 text-slate-200/90">
+                <li>Go to <a href="https://portal.azure.com" class="text-blue-400 hover:text-blue-300" target="_blank">portal.azure.com</a></li>
+                <li>In the search bar at the top, type "Azure OpenAI" and press Enter</li>
+                <li>Click on "Azure OpenAI" from the results</li>
+                <li>Click the "Create" button</li>
+                <li>Fill in the creation form:
+                  <div class="mt-2 bg-black/30 p-3 rounded grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <div>
+                      <strong>Subscription:</strong> Your Azure subscription<br>
+                      <strong>Resource Group:</strong> Create new "rg-openai-foundry-lab"<br>
+                      <strong>Region:</strong> East US (recommended)<br>
+                    </div>
+                    <div>
+                      <strong>Name:</strong> "openai-foundry-[yourname]"<br>
+                      <strong>Pricing Tier:</strong> Standard (S0)<br>
+                      <strong>Network:</strong> All networks (for learning)
+                    </div>
+                  </div>
+                </li>
+                <li>Click "Review + Create", then "Create"</li>
+                <li>Wait 2-5 minutes for deployment to complete</li>
+              </ol>
+            </div>
+
+            <div class="bg-gray-800/50 p-4 rounded-lg">
+              <h4 class="font-semibold text-gray-200 mb-2">Method 2: Via Azure CLI (For advanced users)</h4>
+<pre class="bg-black/40 p-3 rounded-lg overflow-x-auto"><code># Create resource group
+az group create \
+  --name "rg-openai-foundry-lab" \
+  --location "eastus"
+
+# Create Azure OpenAI resource
+az cognitiveservices account create \
+  --name "openai-foundry-$(whoami)-$(date +%s)" \
+  --resource-group "rg-openai-foundry-lab" \
+  --location "eastus" \
+  --kind "OpenAI" \
+  --sku "S0" \
+  --yes
+
+# Get the resource details
+az cognitiveservices account show \
+  --name "openai-foundry-$(whoami)-$(date +%s)" \
+  --resource-group "rg-openai-foundry-lab"</code></pre>
+            </div>
+          </div>
+        </details>
+
+        <details class="bg-black/20 rounded-xl p-4">
+          <summary class="cursor-pointer select-none font-semibold text-lg">Step 2: Access Azure AI Foundry Studio</summary>
+          <div class="mt-4 space-y-3">
+            <ol class="list-decimal pl-6 space-y-2 text-slate-200/90">
+              <li>Once your Azure OpenAI resource is created, go to <a href="https://ai.azure.com" class="text-blue-400 hover:text-blue-300" target="_blank">ai.azure.com</a></li>
+              <li>Sign in with your Azure account</li>
+              <li>Click "Create project" or select your existing project</li>
+              <li>Connect your Azure OpenAI resource:
+                <ul class="list-disc pl-6 mt-2 space-y-1">
+                  <li>Select your subscription</li>
+                  <li>Select your resource group (rg-openai-foundry-lab)</li>
+                  <li>Select your Azure OpenAI resource</li>
+                </ul>
+              </li>
+              <li>Your Foundry workspace is now ready!</li>
+            </ol>
+
+            <div class="mt-3 p-3 bg-blue-900/30 border-l-4 border-blue-500 rounded">
+              <p class="text-blue-200"><strong>💡 Alternative Access:</strong> You can also access Foundry Studio directly from your Azure OpenAI resource in the Azure Portal by clicking "Go to Azure AI Foundry portal".</p>
+            </div>
+          </div>
+        </details>
+
+        <details class="bg-black/20 rounded-xl p-4">
+          <summary class="cursor-pointer select-none font-semibold text-lg">Step 3: Deploy AI Models in Foundry Studio</summary>
+          <div class="mt-4 space-y-3">
+            <p class="text-slate-200/90">Now we'll deploy the AI models needed for our labs using the new Azure AI Foundry Studio interface.</p>
+            
+            <div class="bg-blue-900/30 p-4 rounded-lg">
+              <h4 class="font-semibold text-blue-200 mb-2">Method 1: Via Azure AI Foundry Studio (Recommended)</h4>
+              <ol class="list-decimal pl-6 space-y-2 text-slate-200/90">
+                <li>Go to <a href="https://ai.azure.com" class="text-blue-400 hover:text-blue-300" target="_blank">ai.azure.com</a></li>
+                <li>Navigate to your project</li>
+                <li>In the left sidebar, click "Models + endpoints"</li>
+                <li>Click "Deploy model" → "Deploy base model"</li>
+                <li>Deploy these three models (repeat for each):
+                  
+                  <div class="mt-3 space-y-3">
+                    <div class="bg-black/30 p-3 rounded">
+                      <h5 class="font-semibold text-green-300">1. Chat Model</h5>
+                      <ul class="list-disc pl-6 mt-1 space-y-1">
+                        <li><strong>Model:</strong> gpt-4o-mini</li>
+                        <li><strong>Deployment name:</strong> chat-gpt4o-mini</li>
+                        <li><strong>Version:</strong> Latest available</li>
+                        <li><strong>Tokens per minute (TPM):</strong> 30,000 (adjust based on needs)</li>
+                      </ul>
+                    </div>
+                    
+                    <div class="bg-black/30 p-3 rounded">
+                      <h5 class="font-semibold text-purple-300">2. Embeddings Model</h5>
+                      <ul class="list-disc pl-6 mt-1 space-y-1">
+                        <li><strong>Model:</strong> text-embedding-3-large</li>
+                        <li><strong>Deployment name:</strong> text-embedding-3-large</li>
+                        <li><strong>Version:</strong> Latest available</li>
+                        <li><strong>Tokens per minute (TPM):</strong> 240,000</li>
+                      </ul>
+                    </div>
+                    
+                    <div class="bg-black/30 p-3 rounded">
+                      <h5 class="font-semibold text-orange-300">3. Image Generation Model</h5>
+                      <ul class="list-disc pl-6 mt-1 space-y-1">
+                        <li><strong>Model:</strong> dall-e-3</li>
+                        <li><strong>Deployment name:</strong> dall-e-3</li>
+                        <li><strong>Version:</strong> Latest available</li>
+                        <li><strong>Capacity:</strong> 2 requests per minute</li>
+                      </ul>
+                    </div>
+                  </div>
+                </li>
+                <li>For each deployment:
+                  <ul class="list-disc pl-6 mt-2 space-y-1">
+                    <li>Select the model from the model catalog</li>
+                    <li>Click "Deploy"</li>
+                    <li>Enter the deployment name exactly as shown above</li>
+                    <li>Configure the rate limits as suggested</li>
+                    <li>Click "Deploy" and wait for completion</li>
+                  </ul>
+                </li>
+              </ol>
+            </div>
+
+            <div class="bg-purple-900/30 p-4 rounded-lg">
+              <h4 class="font-semibold text-purple-200 mb-2">Method 2: Via Azure Portal (Alternative)</h4>
+              <ol class="list-decimal pl-6 space-y-2 text-slate-200/90">
+                <li>Go to your Azure OpenAI resource in the Azure Portal</li>
+                <li>Click "Model deployments" in the left sidebar</li>
+                <li>Click "Create new deployment" for each model above</li>
+                <li>Use the same model names and deployment names as listed above</li>
+              </ol>
+            </div>
+
+            <div class="bg-gray-800/50 p-4 rounded-lg">
+              <h4 class="font-semibold text-gray-200 mb-2">Method 3: Via Azure CLI (Advanced)</h4>
+<pre class="bg-black/40 p-3 rounded-lg overflow-x-auto"><code># Set your resource details (replace with your actual values)
+RESOURCE_NAME="your-openai-resource-name"
+RESOURCE_GROUP="rg-openai-foundry-lab"
+
+# Deploy chat model
+az cognitiveservices account deployment create \
+  --resource-group $RESOURCE_GROUP \
+  --account-name $RESOURCE_NAME \
+  --deployment-name "chat-gpt4o-mini" \
+  --model-name "gpt-4o-mini" \
+  --model-version "2024-07-18" \
+  --model-format OpenAI \
+  --sku-capacity 30 \
+  --sku-name "Standard"
+
+# Deploy embeddings model
+az cognitiveservices account deployment create \
+  --resource-group $RESOURCE_GROUP \
+  --account-name $RESOURCE_NAME \
+  --deployment-name "text-embedding-3-large" \
+  --model-name "text-embedding-3-large" \
+  --model-version "1" \
+  --model-format OpenAI \
+  --sku-capacity 240 \
+  --sku-name "Standard"
+
+# Deploy image model
+az cognitiveservices account deployment create \
+  --resource-group $RESOURCE_GROUP \
+  --account-name $RESOURCE_NAME \
+  --deployment-name "dall-e-3" \
+  --model-name "dall-e-3" \
+  --model-version "3.0" \
+  --model-format OpenAI \
+  --sku-capacity 2 \
+  --sku-name "Standard"
+
+# Verify deployments
+az cognitiveservices account deployment list \
+  --resource-group $RESOURCE_GROUP \
+  --account-name $RESOURCE_NAME \
+  --output table</code></pre>
+            </div>
+
+            <div class="mt-3 p-3 bg-green-900/30 border-l-4 border-green-500 rounded">
+              <p class="text-green-200"><strong>✅ Deployment Success:</strong> You should see all three models listed as "Succeeded" in your deployments. This may take 5-10 minutes total.</p>
+            </div>
+          </div>
+        </details>
+
+        <details class="bg-black/20 rounded-xl p-4">
+          <summary class="cursor-pointer select-none font-semibold text-lg">Step 4: Get Your Connection Information</summary>
+          <div class="mt-4 space-y-3">
+            <div class="bg-green-900/30 p-4 rounded-lg">
+              <h4 class="font-semibold text-green-200 mb-2">Method 1: From Azure AI Foundry Studio</h4>
+              <ol class="list-decimal pl-6 space-y-2 text-slate-200/90">
+                <li>In Azure AI Foundry Studio (<a href="https://ai.azure.com" class="text-blue-400">ai.azure.com</a>)</li>
+                <li>Go to "Models + endpoints" in the left sidebar</li>
+                <li>Click on any of your deployed models</li>
+                <li>Copy the <strong>Target URL</strong> (this is your endpoint)</li>
+                <li>Note: Remove the "/chat/completions" or "/embeddings" part from the URL</li>
+                <li>Your endpoint should look like: <code>https://your-resource.openai.azure.com</code></li>
+              </ol>
+            </div>
+
+            <div class="bg-blue-900/30 p-4 rounded-lg">
+              <h4 class="font-semibold text-blue-200 mb-2">Method 2: From Azure Portal</h4>
+              <ol class="list-decimal pl-6 space-y-2 text-slate-200/90">
+                <li>Go to your Azure OpenAI resource in the Azure Portal</li>
+                <li>Click "Keys and Endpoint" in the left sidebar</li>
+                <li>Copy the <strong>Endpoint</strong> URL</li>
+                <li>Copy <strong>Key 1</strong> (for backup authentication if needed)</li>
+              </ol>
+            </div>
+
+            <div class="bg-purple-900/30 p-4 rounded-lg">
+              <h4 class="font-semibold text-purple-200 mb-2">Method 3: Using Azure CLI</h4>
+<pre class="bg-black/40 p-3 rounded-lg overflow-x-auto"><code># Get endpoint (replace with your actual resource name)
+az cognitiveservices account show \
+  --name "your-openai-resource-name" \
+  --resource-group "rg-openai-foundry-lab" \
+  --query "properties.endpoint" \
+  --output tsv
+
+# Get keys (optional - for backup auth)
+az cognitiveservices account keys list \
+  --name "your-openai-resource-name" \
+  --resource-group "rg-openai-foundry-lab" \
+  --output table</code></pre>
+            </div>
+
+            <div class="bg-indigo-900/30 p-4 rounded-lg">
+              <h4 class="font-semibold text-indigo-200 mb-2">Update Your .env File</h4>
+              <p class="text-slate-200/90 mb-3">Now update your <code>.env</code> file with your actual values:</p>
+<pre class="bg-black/40 p-3 rounded-lg overflow-x-auto"><code># Replace these with YOUR actual values
+AZURE_OPENAI_ENDPOINT=https://your-actual-resource-name.openai.azure.com
+AZURE_OPENAI_DEPLOYMENT=chat-gpt4o-mini
+AZURE_OPENAI_EMBEDDINGS_DEPLOYMENT=text-embedding-3-large
+AZURE_OPENAI_IMAGE_DEPLOYMENT=dall-e-3
+
+# Optional: Add API key for backup authentication
+# AZURE_OPENAI_API_KEY=your-actual-api-key</code></pre>
+              
+              <div class="mt-3 p-3 bg-yellow-900/30 border-l-4 border-yellow-500 rounded">
+                <p class="text-yellow-200"><strong>⚠️ Important:</strong> Make sure the deployment names in your .env file exactly match the ones you created in Step 3!</p>
+              </div>
+            </div>
+          </div>
+        </details>
+
+        <details class="bg-black/20 rounded-xl p-4">
+          <summary class="cursor-pointer select-none font-semibold text-lg">Step 6: Set Up RBAC (Role-Based Access)</summary>
+          <div class="mt-4 space-y-3">
+            <p class="text-slate-200/90">Configure proper permissions for Azure AD authentication (recommended approach).</p>
+            
+            <ol class="list-decimal pl-6 space-y-2 text-slate-200/90">
+              <li><strong>Assign yourself the "Cognitive Services OpenAI User" role:</strong>
+<pre class="mt-2 bg-black/40 p-3 rounded-lg overflow-x-auto"><code># Get your user ID
+USER_ID=$(az ad signed-in-user show --query id --output tsv)
+
+# Get resource ID
+RESOURCE_ID=$(az cognitiveservices account show \
+  --name "your-openai-resource-name" \
+  --resource-group "rg-openai-lab" \
+  --query id --output tsv)
+
+# Assign role
+az role assignment create \
+  --assignee $USER_ID \
+  --role "Cognitive Services OpenAI User" \
+  --scope $RESOURCE_ID</code></pre></li>
+              <li><strong>Alternative roles you might need:</strong>
+                <ul class="list-disc pl-6 mt-2 space-y-1">
+                  <li><code>Cognitive Services OpenAI Contributor</code> - For managing deployments</li>
+                  <li><code>Cognitive Services User</code> - Basic access to cognitive services</li>
+                </ul>
+              </li>
+            </ol>
+          </div>
+        </details>
+
+        <details class="bg-black/20 rounded-xl p-4">
+          <summary class="cursor-pointer select-none font-semibold text-lg">Step 6: Test Your Azure OpenAI Foundry Setup</summary>
+          <div class="mt-4 space-y-3">
+            <p class="text-slate-200/90">Let's verify everything is working before we start the coding labs.</p>
+            
+            <div class="bg-green-900/30 p-4 rounded-lg">
+              <h4 class="font-semibold text-green-200 mb-2">Test 1: Foundry Studio Interface</h4>
+              <ol class="list-decimal pl-6 space-y-2 text-slate-200/90">
+                <li>Go to <a href="https://ai.azure.com" class="text-blue-400 hover:text-blue-300" target="_blank">ai.azure.com</a></li>
+                <li>Navigate to your project</li>
+                <li>Click "Playground" in the left sidebar</li>
+                <li>Select "Chat" playground</li>
+                <li>Choose your <code>chat-gpt4o-mini</code> deployment</li>
+                <li>Type a simple message like "Hello, Azure OpenAI Foundry!"</li>
+                <li>Click "Send" - you should get a response!</li>
+              </ol>
+            </div>
+
+            <div class="bg-indigo-900/30 p-4 rounded-lg">
+              <h4 class="font-semibold text-indigo-200 mb-2">Test 2: Quick API Test with cURL</h4>
+<pre class="bg-black/40 p-3 rounded-lg overflow-x-auto"><code># Replace YOUR_ENDPOINT and YOUR_DEPLOYMENT with your actual values
+curl -X POST "YOUR_ENDPOINT/openai/deployments/YOUR_DEPLOYMENT/chat/completions?api-version=2024-08-01-preview" \
+  -H "Authorization: Bearer $(az account get-access-token --resource https://cognitiveservices.azure.com/.default --query accessToken --output tsv)" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "messages": [{"role": "user", "content": "Say: Setup test successful!"}],
+    "max_tokens": 20
+  }'</code></pre>
+            </div>
+
+            <div class="bg-orange-900/30 p-4 rounded-lg">
+              <h4 class="font-semibold text-orange-200 mb-2">Test 3: Run Our Validation Script</h4>
+<pre class="bg-black/40 p-3 rounded-lg overflow-x-auto"><code># In your lab directory, run:
+python validate_setup.py
+
+# This will check:
+# ✅ Package imports
+# ✅ Environment variables  
+# ✅ Azure CLI login
+# ✅ Azure OpenAI connection
+# ✅ Embeddings deployment</code></pre>
+            </div>
+
+            <div class="bg-purple-900/30 p-4 rounded-lg">
+              <h4 class="font-semibold text-purple-200 mb-2">Test 4: Manual Python Test</h4>
+<pre class="bg-black/40 p-3 rounded-lg overflow-x-auto"><code># Create a quick test file: test_foundry.py
+from azure.identity import DefaultAzureCredential, get_bearer_token_provider
+from openai import OpenAI
+import os
+from dotenv import load_dotenv
+
+load_dotenv()
+
+token_provider = get_bearer_token_provider(
+    DefaultAzureCredential(), 
+    "https://cognitiveservices.azure.com/.default"
+)
+
+client = OpenAI(
+    base_url=f"{os.getenv('AZURE_OPENAI_ENDPOINT')}/openai/v1/",
+    api_key=token_provider
+)
+
+response = client.chat.completions.create(
+    model=os.getenv('AZURE_OPENAI_DEPLOYMENT'),
+    messages=[{"role": "user", "content": "Respond with: Azure OpenAI Foundry is ready!"}]
+)
+
+print(f"✅ Success! Response: {response.choices[0].message.content}")
+
+# Run it:
+# python test_foundry.py</code></pre>
+            </div>
+
+            <div class="mt-4 p-4 bg-green-900/40 border-l-4 border-green-400 rounded">
+              <h4 class="font-semibold text-green-200 mb-2">🎉 All Tests Passed?</h4>
+              <p class="text-green-200">Congratulations! Your Azure OpenAI Foundry environment is fully set up and ready. You can now:</p>
+              <ul class="list-disc pl-6 mt-2 space-y-1">
+                <li>Start with <a href="#lab1" class="text-green-300 underline">Lab 1: Basic Chat Implementation</a></li>
+                <li>Use the Foundry Studio for visual development</li>
+                <li>Monitor your usage and costs in real-time</li>
+                <li>Scale your applications as you learn</li>
+              </ul>
+            </div>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <section class="glass rounded-3xl p-6 md:p-8 ring-1 ring-white/10">
+      <h2 class="text-2xl md:text-3xl font-bold">Before You Start (Local Setup)</h2>
+      <p class="mt-2 text-slate-200/90">Complete the Azure setup above first, then configure your local environment.</p>
+      <ol class="list-decimal pl-6 mt-4 space-y-2 text-slate-200/90">
+        <li>Open the lab pack in VS Code:
+          <div class="mt-2 p-3 bg-black/30 rounded-lg">
+            <p class="text-blue-300 mb-2">� If you already have the files:</p>
+            <ul class="list-disc pl-6 space-y-1">
+              <li><strong>Option 1:</strong> In VS Code: File → Open Folder → Select <code>azure_openai_lab_pack_final</code></li>
+              <li><strong>Option 2:</strong> Right-click the folder → "Open with Code" (if VS Code is installed)</li>
+              <li><strong>Option 3:</strong> Terminal: <code>cd azure_openai_lab_pack_final && code .</code></li>
+            </ul>
+            <p class="text-blue-300 mb-2 mt-3">📥 If you need to download first:</p>
+            <ul class="list-disc pl-6 space-y-1">
+              <li><a href="https://github.com/your-username/azure-openai-lab-pack/releases/latest/download/azure_openai_lab_pack_final.zip" class="text-blue-400 hover:text-blue-300" target="_blank">Download ZIP file directly</a></li>
+              <li><a href="https://github.com/your-username/azure-openai-lab-pack" class="text-blue-400 hover:text-blue-300" target="_blank">View on GitHub</a></li>
+              <li>Extract and open in VS Code using methods above</li>
+            </ul>
+          </div>
+        </li>
+        <li>Create a virtual environment via <span class="tag">make venv</span> <em>or</em> run <span class="tag">./setup_env.sh</span>.</li>
+        <li>Sign in to Azure (CLI) so <code>DefaultAzureCredential</code> works:
+<pre class="mt-3 bg-black/40 p-4 rounded-xl overflow-x-auto"><code>az login
+# If using specific tenant:
+# az login --tenant &lt;TENANT_ID&gt;</code></pre></li>
+        <li>Copy <code>env.example</code> to <code>.env</code> and fill with your values:
+<pre class="mt-3 bg-black/40 p-4 rounded-xl overflow-x-auto"><code>AZURE_OPENAI_ENDPOINT=https://&lt;your-resource&gt;.openai.azure.com
+AZURE_OPENAI_DEPLOYMENT=chat-gpt4o-mini
+AZURE_OPENAI_EMBEDDINGS_DEPLOYMENT=text-embedding-3-large
+AZURE_OPENAI_IMAGE_DEPLOYMENT=dall-e-3
+# Optional if you also want key auth fallback:
+# AZURE_OPENAI_API_KEY=&lt;your-key&gt;
+</code></pre></li>
+        <li><strong>Validate your setup:</strong>
+<pre class="mt-3 bg-black/40 p-4 rounded-xl overflow-x-auto"><code># Quick validation with our setup script
+python validate_setup.py
+
+# OR manual test with Azure login
+az account show
+
+# OR test OpenAI access directly
+python -c "
+from azure.identity import DefaultAzureCredential, get_bearer_token_provider
+from openai import OpenAI
+import os
+
+# Load environment variables
+from dotenv import load_dotenv
+load_dotenv()
+
+token_provider = get_bearer_token_provider(
+    DefaultAzureCredential(), 
+    'https://cognitiveservices.azure.com/.default'
+)
+
+client = OpenAI(
+    base_url=f\"{os.getenv('AZURE_OPENAI_ENDPOINT')}/openai/v1/\",
+    api_key=token_provider
+)
+
+response = client.chat.completions.create(
+    model=os.getenv('AZURE_OPENAI_DEPLOYMENT'),
+    messages=[{'role': 'user', 'content': 'Hello from Azure OpenAI!'}],
+    max_tokens=10
+)
+
+print('✅ Setup successful!')
+print('Response:', response.choices[0].message.content)
+"</code></pre></li>
+      </ol>
+      
+      <div class="mt-6 p-4 bg-red-900/30 border-l-4 border-red-500 rounded">
+        <h4 class="font-semibold text-red-200 mb-2">🚨 Common Issues & Solutions:</h4>
+        <ul class="list-disc pl-6 space-y-1 text-red-200/90">
+          <li><strong>Access denied:</strong> Ensure you have RBAC permissions and approved Azure OpenAI access</li>
+          <li><strong>Model not found:</strong> Check that your deployment names match exactly</li>
+          <li><strong>Authentication failed:</strong> Run <code>az login</code> again and verify subscription</li>
+          <li><strong>Quota exceeded:</strong> Check your usage in Azure Portal > Monitoring</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- LAB 1 -->
+    <section id="lab1" class="glass rounded-3xl p-6 md:p-8 ring-1 ring-white/10">
+      <h3 class="text-xl md:text-2xl font-bold">Lab 1 — Setup & Deployment (AAD + CLI Chat)</h3>
+      <p class="mt-2 text-slate-200/90">Interactive chat loop using Azure AD token auth and a rolling context window.</p>
+      <h4 class="mt-4 font-semibold">Code</h4>
+      <pre class="mt-2 bg-black/40 p-4 rounded-xl overflow-x-auto"><code>from openai import OpenAI
+from azure.identity import DefaultAzureCredential, get_bearer_token_provider
+import os, tiktoken
+
+# Azure AD token provider for Cognitive Services scope
+token_provider = get_bearer_token_provider(
+    DefaultAzureCredential(), "https://cognitiveservices.azure.com/.default"
+)
+
+# Azure OpenAI endpoint (with /openai/v1/ base)
+endpoint = os.getenv("AZURE_OPENAI_ENDPOINT")  # e.g., https://YOUR-RESOURCE.openai.azure.com
+
+client = OpenAI(
+    base_url=f"{endpoint}/openai/v1/",
+    api_key=token_provider,
+)
+
+system_message = {"role": "system", "content": "You are a helpful assistant."}
+max_response_tokens = 250
+token_limit = 4096
+conversation = [system_message]
+
+def num_tokens_from_messages(messages, model="gpt-3.5-turbo-0613"):
+    try:
+        encoding = tiktoken.encoding_for_model(model)
+    except KeyError:
+        print("Warning: model not found. Using cl100k_base encoding.")
+        encoding = tiktoken.get_encoding("cl100k_base")
+    if model in {
+        "gpt-3.5-turbo-0613",
+        "gpt-3.5-turbo-16k-0613",
+        "gpt-4-0314",
+        "gpt-4-32k-0314",
+        "gpt-4-0613",
+        "gpt-4-32k-0613",
+    }:
+        tokens_per_message = 3
+        tokens_per_name = 1
+    elif model == "gpt-3.5-turbo-0301":
+        tokens_per_message = 4
+        tokens_per_name = -1
+    elif "gpt-3.5-turbo" in model:
+        print("Warning: gpt-3.5-turbo may update over time. Assuming -0613 rules.")
+        return num_tokens_from_messages(messages, model="gpt-3.5-turbo-0613")
+    elif "gpt-4" in model:
+        print("Warning: gpt-4 may update over time. Assuming -0613 rules.")
+        return num_tokens_from_messages(messages, model="gpt-4-0613")
+    else:
+        raise NotImplementedError(f"num_tokens_from_messages() not implemented for model {model}.")
+    num_tokens = 0
+    for message in messages:
+        num_tokens += tokens_per_message
+        for key, value in message.items():
+            num_tokens += len(encoding.encode(value))
+            if key == "name":
+                num_tokens += tokens_per_name
+    num_tokens += 3
+    return num_tokens
+
+deployment = os.getenv("AZURE_OPENAI_DEPLOYMENT", "gpt-35-turbo")  # <- your deployment name
+
+while True:
+    user_input = input("Q: ")
+    conversation.append({"role": "user", "content": user_input})
+    conv_history_tokens = num_tokens_from_messages(conversation)
+
+    while conv_history_tokens + max_response_tokens >= token_limit:
+        del conversation[1]  # drop oldest user message (keep system)
+        conv_history_tokens = num_tokens_from_messages(conversation)
+
+    response = client.chat.completions.create(
+        model=deployment,  # deployment name, not raw model
+        messages=conversation,
+        temperature=0.7,
+        max_tokens=max_response_tokens
+    )
+
+    answer = response.choices[0].message.content
+    conversation.append({"role": "assistant", "content": answer})
+    print("\n" + answer + "\n")
+</code></pre>
+      <h4 class="mt-4 font-semibold">How to run</h4>
+      <pre class="bg-black/40 p-4 rounded-xl overflow-x-auto"><code>make run-chat
+# or
+python templates/chat_cli_aad.py</code></pre>
+      <details class="mt-4">
+        <summary class="cursor-pointer select-none px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20">Explain Code (Line by Line)</summary>
+        <ul class="list-disc pl-6 mt-3 space-y-2 text-slate-200/90">
+          <li><code>DefaultAzureCredential()</code> — tries multiple auth methods (CLI login, VS Code, Managed Identity).</li>
+          <li><code>get_bearer_token_provider(..., "https://cognitiveservices.azure.com/.default")</code> — issues OAuth tokens for the Cognitive Services scope.</li>
+          <li><code>OpenAI(base_url=f"{endpoint}/openai/v1/", api_key=token_provider)</code> — pass a token provider as <em>api_key</em>, SDK uses it per request.</li>
+          <li><code>num_tokens_from_messages</code> — estimates tokens using <code>tiktoken</code> to keep history under the model's limit.</li>
+          <li>We delete oldest user messages when the context gets too large.</li>
+          <li>The <code>model</code> parameter is your <b>deployment name</b> (e.g., <code>gpt-35-turbo</code>), not the raw base model.</li>
+        </ul>
+      </details>
+    </section>
+
+    <!-- LAB 2 -->
+    <section id="lab2" class="glass rounded-3xl p-6 md:p-8 ring-1 ring-white/10">
+      <h3 class="text-xl md:text-2xl font-bold">Lab 2 — Chat & Streaming (AAD)</h3>
+      <h4 class="mt-4 font-semibold">Code</h4>
+      <pre class="mt-2 bg-black/40 p-4 rounded-xl overflow-x-auto"><code>from openai import OpenAI
+from azure.identity import DefaultAzureCredential, get_bearer_token_provider
+import os
+
+token_provider = get_bearer_token_provider(
+    DefaultAzureCredential(), "https://cognitiveservices.azure.com/.default"
+)
+endpoint = os.getenv("AZURE_OPENAI_ENDPOINT")
+deployment = os.getenv("AZURE_OPENAI_DEPLOYMENT", "gpt-35-turbo")
+
+client = OpenAI(base_url=f"{endpoint}/openai/v1/", api_key=token_provider)
+
+resp = client.chat.completions.create(
+    model=deployment,
+    messages=[
+        {"role": "system", "content": "You are concise."},
+        {"role": "user", "content": "List 3 benefits of Azure OpenAI."}
+    ],
+)
+print(resp.choices[0].message.content)
+</code></pre>
+      <h4 class="mt-4 font-semibold">Streaming Variant</h4>
+      <pre class="mt-2 bg-black/40 p-4 rounded-xl overflow-x-auto"><code>from openai import OpenAI
+from azure.identity import DefaultAzureCredential, get_bearer_token_provider
+import os, sys
+
+token_provider = get_bearer_token_provider(
+    DefaultAzureCredential(), "https://cognitiveservices.azure.com/.default"
+)
+endpoint = os.getenv("AZURE_OPENAI_ENDPOINT")
+deployment = os.getenv("AZURE_OPENAI_DEPLOYMENT", "gpt-35-turbo")
+
+client = OpenAI(base_url=f"{endpoint}/openai/v1/", api_key=token_provider)
+
+stream = client.chat.completions.create(
+    model=deployment,
+    messages=[{"role":"user","content":"Explain streaming vs non‑streaming in 4 bullets."}],
+    stream=True,
+)
+
+for chunk in stream:
+    try:
+        delta = chunk.choices[0].delta.content
+        if delta:
+            sys.stdout.write(delta)
+            sys.stdout.flush()
+    except Exception:
+        pass
+</code></pre>
+      <h4 class="mt-4 font-semibold">How to run</h4>
+      <pre class="bg-black/40 p-4 rounded-xl overflow-x-auto"><code>make run-chat  # basic
+make run-stream # streaming</code></pre>
+      <details class="mt-4">
+        <summary class="cursor-pointer select-none px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20">Explain Code (Line by Line)</summary>
+        <ul class="list-disc pl-6 mt-3 space-y-2 text-slate-200/90">
+          <li>Both samples authenticate with AAD using the token provider.</li>
+          <li>For streaming, we iterate chunks and print <code>delta.content</code> as it arrives.</li>
+          <li>Swap deployments by changing <code>AZURE_OPENAI_DEPLOYMENT</code> in <code>.env</code>.</li>
+        </ul>
+      </details>
+    </section>
+
+    <!-- LAB 3 -->
+    <section id="lab3" class="glass rounded-3xl p-6 md:p-8 ring-1 ring-white/10">
+      <h3 class="text-xl md:text-2xl font-bold">Lab 3 — Embeddings & Simple RAG (AAD)</h3>
+      <h4 class="mt-4 font-semibold">Code</h4>
+      <pre class="mt-2 bg-black/40 p-4 rounded-xl overflow-x-auto"><code>from openai import OpenAI
+from azure.identity import DefaultAzureCredential, get_bearer_token_provider
+import os, argparse, math
+
+token_provider = get_bearer_token_provider(
+    DefaultAzureCredential(), "https://cognitiveservices.azure.com/.default"
+)
+endpoint = os.getenv("AZURE_OPENAI_ENDPOINT")
+chat_deploy = os.getenv("AZURE_OPENAI_DEPLOYMENT", "gpt-35-turbo")
+embed_deploy = os.getenv("AZURE_OPENAI_EMBEDDINGS_DEPLOYMENT", "text-embedding-3-large")
+
+chat = OpenAI(base_url=f"{endpoint}/openai/v1/", api_key=token_provider)
+emb  = OpenAI(base_url=f"{endpoint}/openai/v1/", api_key=token_provider)
+
+def load_corpus(corpus_dir):
+    docs = []
+    for name in sorted(os.listdir(corpus_dir)):
+        path = os.path.join(corpus_dir, name)
+        if os.path.isfile(path) and name.lower().endswith(('.txt', '.md')):
+            with open(path, 'r', encoding='utf-8', errors='ignore') as f:
+                docs.append({"id": name, "text": f.read()})
+    return docs
+
+def embed_texts(texts):
+    resp = emb.embeddings.create(model=embed_deploy, input=texts)
+    return [d.embedding for d in resp.data]
+
+def cosine(a, b):
+    dot = sum(x*y for x, y in zip(a, b))
+    na = math.sqrt(sum(x*x for x in a))
+    nb = math.sqrt(sum(y*y for y in b))
+    if na * nb == 0: return 0.0
+    return dot / (na * nb)
+
+def retrieve(query_vec, vectors, top_k=2):
+    scored = [(i, cosine(query_vec, v)) for i, v in enumerate(vectors)]
+    scored.sort(key=lambda t: t[1], reverse=True)
+    return [idx for idx, _ in scored[:top_k]]
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--query", required=True)
+    parser.add_argument("--corpus", default="sample_corpus")
+    args = parser.parse_args()
+
+    docs = load_corpus(args.corpus)
+    if not docs:
+        raise SystemExit("No docs found in sample_corpus")
+
+    corpus_texts = [d["text"] for d in docs]
+    corpus_vecs = embed_texts(corpus_texts)
+
+    qvec = embed_texts([args.query])[0]
+    idxs = retrieve(qvec, corpus_vecs, top_k=2)
+    context = "\n\n".join(docs[i]["text"] for i in idxs)
+
+    resp = chat.chat.completions.create(
+        model=chat_deploy,
+        messages=[
+            {"role":"system","content":"Answer using the provided context. If unknown, say you are not sure."},
+            {"role":"user","content": f"Context:\n{context}\n\nQuestion: {args.query}"}
+        ],
+    )
+    print(resp.choices[0].message.content)
+
+if __name__ == "__main__":
+    main()
+</code></pre>
+      <h4 class="mt-4 font-semibold">How to run</h4>
+      <pre class="bg-black/40 p-4 rounded-xl overflow-x-auto"><code>make run-rag
+# or
+python templates/embeddings_rag_demo.py --query "How do quotas work?"</code></pre>
+      <details class="mt-4">
+        <summary class="cursor-pointer select-none px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20">Explain Code (Line by Line)</summary>
+        <ul class="list-disc pl-6 mt-3 space-y-2 text-slate-200/90">
+          <li>We use the same token provider for both chat and embeddings clients.</li>
+          <li><code>embed_deploy</code> is your embeddings deployment name (e.g., <code>text-embedding-3-large</code>).</li>
+          <li>Cosine similarity ranks documents; we concatenate top‑K into the prompt.</li>
+        </ul>
+      </details>
+    </section>
+
+    <!-- LAB 4 -->
+    <section id="lab4" class="glass rounded-3xl p-6 md:p-8 ring-1 ring-white/10">
+      <h3 class="text-xl md:text-2xl font-bold">Lab 4 — Image Generation (AAD)</h3>
+      <h4 class="mt-4 font-semibold">Code</h4>
+      <pre class="mt-2 bg-black/40 p-4 rounded-xl overflow-x-auto"><code>from openai import OpenAI
+from azure.identity import DefaultAzureCredential, get_bearer_token_provider
+import os, argparse, base64
+
+token_provider = get_bearer_token_provider(
+    DefaultAzureCredential(), "https://cognitiveservices.azure.com/.default"
+)
+endpoint = os.getenv("AZURE_OPENAI_ENDPOINT")
+image_deploy = os.getenv("AZURE_OPENAI_IMAGE_DEPLOYMENT", "gpt-image-1")
+
+client = OpenAI(base_url=f"{endpoint}/openai/v1/", api_key=token_provider)
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--prompt", required=True)
+    parser.add_argument("--out", default="generated.png")
+    args = parser.parse_args()
+
+    resp = client.images.generate(model=image_deploy, prompt=args.prompt)
+
+    if hasattr(resp.data[0], "b64_json") and resp.data[0].b64_json:
+        data = base64.b64decode(resp.data[0].b64_json)
+        with open(args.out, "wb") as f:
+            f.write(data)
+        print("Saved:", args.out)
+    elif hasattr(resp.data[0], "url") and resp.data[0].url:
+        print("Image URL:", resp.data[0].url)
+    else:
+        print("Response:", resp)
+
+if __name__ == "__main__":
+    main()
+</code></pre>
+      <h4 class="mt-4 font-semibold">How to run</h4>
+      <pre class="bg-black/40 p-4 rounded-xl overflow-x-auto"><code>make run-image
+# or
+python templates/images_generate.py --prompt "A watercolor painting of a lion wearing a top‑hat"</code></pre>
+      <details class="mt-4">
+        <summary class="cursor-pointer select-none px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20">Explain Code (Line by Line)</summary>
+        <ul class="list-disc pl-6 mt-3 space-y-2 text-slate-200/90">
+          <li>Same AAD auth; the <code>model=</code> value is the <em>image deployment name</em>.</li>
+          <li>We save base64 output or print a URL if provided by your deployment.</li>
+        </ul>
+      </details>
+    </section>
+
+    <!-- LAB 5 -->
+    <section id="lab5" class="glass rounded-3xl p-6 md:p-8 ring-1 ring-white/10">
+      <h3 class="text-xl md:text-2xl font-bold">Lab 5 — Responses API (AAD)</h3>
+      <h4 class="mt-4 font-semibold">Code</h4>
+      <pre class="mt-2 bg-black/40 p-4 rounded-xl overflow-x-auto"><code>from openai import OpenAI
+from azure.identity import DefaultAzureCredential, get_bearer_token_provider
+import os
+
+token_provider = get_bearer_token_provider(
+    DefaultAzureCredential(), "https://cognitiveservices.azure.com/.default"
+)
+endpoint = os.getenv("AZURE_OPENAI_ENDPOINT")
+deployment = os.getenv("AZURE_OPENAI_DEPLOYMENT", "gpt-35-turbo")
+
+client = OpenAI(base_url=f"{endpoint}/openai/v1/", api_key=token_provider)
+
+r1 = client.responses.create(
+    model=deployment,
+    input="Explain what the Azure OpenAI Responses API is, in 2 sentences."
+)
+print("R1:", r1.output_text)
+
+r2 = client.responses.create(
+    model=deployment,
+    input="Now, explain when I'd choose Responses API over Chat Completions."
+)
+print("R2:", r2.output_text)
+</code></pre>
+      <h4 class="mt-4 font-semibold">How to run</h4>
+      <pre class="bg-black/40 p-4 rounded-xl overflow-x-auto"><code>make run-response
+# or
+python templates/responses_api_demo.py</code></pre>
+      <details class="mt-4">
+        <summary class="cursor-pointer select-none px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20">Explain Code (Line by Line)</summary>
+        <ul class="list-disc pl-6 mt-3 space-y-2 text-slate-200/90">
+          <li>Using the v1 Responses surface on Azure with AAD token provider.</li>
+          <li>Both calls pass your deployment name in <code>model=</code>.</li>
+        </ul>
+      </details>
+    </section>
+
+    <!-- LAB 6 -->
+    <section id="lab6" class="glass rounded-3xl p-6 md:p-8 ring-1 ring-white/10">
+      <h3 class="text-xl md:text-2xl font-bold">Lab 6 — Production Readiness & Output Analysis</h3>
+      <p class="mt-2 text-slate-200/90">Learn to analyze outputs, monitor performance, and implement production best practices.</p>
+      
+      <div class="mt-6 space-y-6">
+        <details class="bg-black/20 rounded-xl p-4">
+          <summary class="cursor-pointer select-none font-semibold text-lg">📊 Output Analysis Techniques</summary>
+          <div class="mt-4 space-y-3">
+            <h4 class="font-semibold text-blue-200">Key Metrics to Track:</h4>
+            <ul class="list-disc pl-6 space-y-2 text-slate-200/90">
+              <li><strong>Response Quality:</strong> Relevance, accuracy, coherence</li>
+              <li><strong>Performance:</strong> Response time, token usage, throughput</li>
+              <li><strong>Cost:</strong> Token consumption, API calls per hour/day</li>
+              <li><strong>User Satisfaction:</strong> Feedback scores, task completion</li>
+            </ul>
+            
+            <h4 class="font-semibold text-green-200 mt-4">Analysis Code Template:</h4>
+<pre class="bg-black/40 p-4 rounded-xl overflow-x-auto"><code>import time
+import json
+from datetime import datetime
+
+class ResponseAnalyzer:
+    def __init__(self):
+        self.metrics = []
+    
+    def analyze_response(self, prompt, response, start_time, end_time):
+        """Analyze a single response for quality and performance."""
+        analysis = {
+            'timestamp': datetime.now().isoformat(),
+            'prompt_length': len(prompt),
+            'response_length': len(response.choices[0].message.content),
+            'tokens_used': response.usage.total_tokens if hasattr(response, 'usage') else 0,
+            'response_time_ms': (end_time - start_time) * 1000,
+            'model': response.model if hasattr(response, 'model') else 'unknown'
+        }
+        
+        # Quality checks
+        content = response.choices[0].message.content
+        analysis['quality_indicators'] = {
+            'has_code_blocks': '```' in content,
+            'word_count': len(content.split()),
+            'sentence_count': content.count('.') + content.count('!') + content.count('?'),
+            'contains_error_indicators': any(word in content.lower() for word in ['error', 'sorry', 'cannot', 'unable'])
+        }
+        
+        self.metrics.append(analysis)
+        return analysis
+    
+    def get_summary_stats(self):
+        """Get summary statistics across all responses."""
+        if not self.metrics:
+            return {}
+        
+        response_times = [m['response_time_ms'] for m in self.metrics]
+        token_counts = [m['tokens_used'] for m in self.metrics]
+        
+        return {
+            'total_requests': len(self.metrics),
+            'avg_response_time_ms': sum(response_times) / len(response_times),
+            'avg_tokens_per_request': sum(token_counts) / len(token_counts),
+            'total_tokens_used': sum(token_counts),
+            'quality_score': sum(1 for m in self.metrics if not m['quality_indicators']['contains_error_indicators']) / len(self.metrics)
+        }
+
+# Usage example:
+analyzer = ResponseAnalyzer()
+
+# In your API calls:
+start_time = time.time()
+response = client.chat.completions.create(...)
+end_time = time.time()
+
+analysis = analyzer.analyze_response(prompt, response, start_time, end_time)
+print(f"Response analysis: {json.dumps(analysis, indent=2)}")
+</code></pre>
+          </div>
+        </details>
+
+        <details class="bg-black/20 rounded-xl p-4">
+          <summary class="cursor-pointer select-none font-semibold text-lg">🔍 Monitoring & Observability</summary>
+          <div class="mt-4 space-y-3">
+            <h4 class="font-semibold text-purple-200">Azure Monitoring Setup:</h4>
+<pre class="bg-black/40 p-4 rounded-xl overflow-x-auto"><code># Enable diagnostic settings for your OpenAI resource
+az monitor diagnostic-settings create \
+  --resource "/subscriptions/{subscription-id}/resourceGroups/{resource-group}/providers/Microsoft.CognitiveServices/accounts/{openai-resource-name}" \
+  --name "openai-diagnostics" \
+  --logs '[{"category":"Audit","enabled":true},{"category":"RequestResponse","enabled":true}]' \
+  --metrics '[{"category":"AllMetrics","enabled":true}]' \
+  --workspace "/subscriptions/{subscription-id}/resourceGroups/{resource-group}/providers/Microsoft.OperationalInsights/workspaces/{workspace-name}"
+</code></pre>
+
+            <h4 class="font-semibold text-yellow-200 mt-4">Application Insights Integration:</h4>
+<pre class="bg-black/40 p-4 rounded-xl overflow-x-auto"><code>from azure.monitor.opentelemetry import configure_azure_monitor
+from opentelemetry import trace
+import logging
+
+# Configure Azure Monitor
+configure_azure_monitor()
+
+# Set up logging
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
+
+# Create tracer
+tracer = trace.get_tracer(__name__)
+
+def monitored_openai_call(client, messages, deployment):
+    """Wrapper for OpenAI calls with monitoring."""
+    with tracer.start_as_current_span("openai_chat_completion") as span:
+        try:
+            span.set_attribute("model", deployment)
+            span.set_attribute("message_count", len(messages))
+            
+            response = client.chat.completions.create(
+                model=deployment,
+                messages=messages
+            )
+            
+            # Log success metrics
+            span.set_attribute("tokens_used", response.usage.total_tokens)
+            span.set_attribute("response_length", len(response.choices[0].message.content))
+            
+            logger.info(f"OpenAI call successful: {response.usage.total_tokens} tokens used")
+            return response
+            
+        except Exception as e:
+            span.record_exception(e)
+            logger.error(f"OpenAI call failed: {str(e)}")
+            raise
+</code></pre>
+          </div>
+        </details>
+
+        <details class="bg-black/20 rounded-xl p-4">
+          <summary class="cursor-pointer select-none font-semibold text-lg">💰 Real-Time Cost Monitoring & Management</summary>
+          <div class="mt-4 space-y-3">
+            <h4 class="font-semibold text-green-200">Monitor Your Free Credit Usage:</h4>
+<pre class="bg-black/40 p-4 rounded-xl overflow-x-auto"><code># Check remaining free credit
+az account show --query "subscription" --output table
+
+# View detailed cost breakdown
+az consumption usage list \
+  --start-date $(date -d '1 month ago' +%Y-%m-%d) \
+  --end-date $(date +%Y-%m-%d) \
+  --output table
+
+# Check Azure OpenAI specific costs
+az monitor metrics list \
+  --resource "/subscriptions/{subscription-id}/resourceGroups/{resource-group}/providers/Microsoft.CognitiveServices/accounts/{openai-resource}" \
+  --metric "TotalTokenCalls" \
+  --interval PT1H \
+  --output table
+</code></pre>
+
+            <h4 class="font-semibold text-blue-200 mt-4">Cost Analysis Dashboard:</h4>
+<pre class="bg-black/40 p-4 rounded-xl overflow-x-auto"><code>import os
+from datetime import datetime, timedelta
+
+class CostTracker:
+    def __init__(self):
+        self.pricing = {
+            "gpt-4o-mini": {"input": 0.00015, "output": 0.0006},  # per 1K tokens
+            "text-embedding-3-large": {"input": 0.00013, "output": 0},
+            "dall-e-3": {"per_image": 0.04}
+        }
+        self.usage_log = []
+    
+    def log_usage(self, model, tokens_input=0, tokens_output=0, images=0):
+        """Log usage for cost tracking."""
+        cost = 0
+        
+        if model in ["gpt-4o-mini", "chat-gpt4o-mini"]:
+            cost = (tokens_input / 1000 * self.pricing["gpt-4o-mini"]["input"] + 
+                   tokens_output / 1000 * self.pricing["gpt-4o-mini"]["output"])
+        elif model == "text-embedding-3-large":
+            cost = tokens_input / 1000 * self.pricing["text-embedding-3-large"]["input"]
+        elif model == "dall-e-3":
+            cost = images * self.pricing["dall-e-3"]["per_image"]
+        
+        self.usage_log.append({
+            "timestamp": datetime.now(),
+            "model": model,
+            "tokens_input": tokens_input,
+            "tokens_output": tokens_output,
+            "images": images,
+            "cost": cost
+        })
+        
+        return cost
+    
+    def get_daily_summary(self):
+        """Get today's usage summary."""
+        today = datetime.now().date()
+        today_usage = [log for log in self.usage_log 
+                      if log["timestamp"].date() == today]
+        
+        total_cost = sum(log["cost"] for log in today_usage)
+        total_tokens = sum(log["tokens_input"] + log["tokens_output"] 
+                          for log in today_usage)
+        
+        return {
+            "date": today,
+            "total_cost": total_cost,
+            "total_tokens": total_tokens,
+            "free_credit_remaining": 200 - self.get_total_cost(),
+            "api_calls": len(today_usage)
+        }
+    
+    def get_total_cost(self):
+        """Get total cost across all usage."""
+        return sum(log["cost"] for log in self.usage_log)
+    
+    def cost_alert(self, threshold=50):
+        """Alert if approaching spending threshold."""
+        total_cost = self.get_total_cost()
+        if total_cost > threshold:
+            print(f"⚠️ Cost Alert: ${total_cost:.2f} spent (threshold: ${threshold})")
+        else:
+            print(f"✅ Cost Status: ${total_cost:.2f} spent (${200-total_cost:.2f} credit remaining)")
+
+# Usage in your applications:
+cost_tracker = CostTracker()
+
+# After each API call:
+response = client.chat.completions.create(...)
+cost_tracker.log_usage(
+    model="gpt-4o-mini",
+    tokens_input=response.usage.prompt_tokens,
+    tokens_output=response.usage.completion_tokens
+)
+
+# Check status
+cost_tracker.cost_alert()
+daily_summary = cost_tracker.get_daily_summary()
+print(f"Today's usage: ${daily_summary['total_cost']:.4f}")
+</code></pre>
+
+            <h4 class="font-semibold text-yellow-200 mt-4">Set Up Automated Cost Alerts:</h4>
+<pre class="bg-black/40 p-4 rounded-xl overflow-x-auto"><code># Create a budget with email alerts
+az consumption budget create \
+  --account-name "azure-openai-learning-budget" \
+  --amount 10 \
+  --category Cost \
+  --time-grain Monthly \
+  --start-date "2024-11-01" \
+  --end-date "2024-12-31" \
+  --notifications '[{
+    "enabled": true,
+    "operator": "GreaterThan",
+    "threshold": 50,
+    "contactEmails": ["your-email@example.com"],
+    "contactRoles": ["Owner"],
+    "thresholdType": "Actual"
+  }, {
+    "enabled": true,
+    "operator": "GreaterThan", 
+    "threshold": 80,
+    "contactEmails": ["your-email@example.com"],
+    "contactRoles": ["Owner"],
+    "thresholdType": "Forecasted"
+  }]'
+
+# View your budgets
+az consumption budget list --output table
+</code></pre>
+
+            <h4 class="font-semibold text-purple-200 mt-4">Resource Cleanup (Important!):</h4>
+<pre class="bg-black/40 p-4 rounded-xl overflow-x-auto"><code># When you're done learning, clean up to avoid any future charges:
+
+# Delete all model deployments
+az cognitiveservices account deployment list \
+  --resource-group "rg-openai-foundry-lab" \
+  --account-name "your-openai-resource" \
+  --query "[].name" --output tsv | \
+xargs -I {} az cognitiveservices account deployment delete \
+  --resource-group "rg-openai-foundry-lab" \
+  --account-name "your-openai-resource" \
+  --deployment-name {}
+
+# Delete the entire resource group (removes everything)
+az group delete --name "rg-openai-foundry-lab" --yes --no-wait
+
+# Verify deletion
+az group list --query "[?name=='rg-openai-foundry-lab']" --output table
+</code></pre>
+
+            <div class="mt-4 p-4 bg-red-900/30 border-l-4 border-red-500 rounded">
+              <h4 class="font-semibold text-red-200 mb-2">🚨 Free Credit Protection Tips</h4>
+              <ul class="list-disc pl-6 space-y-1 text-red-200/90">
+                <li><strong>Set low TPM limits:</strong> Prevent accidental high usage</li>
+                <li><strong>Use max_tokens:</strong> Limit response length (50-200 tokens for learning)</li>
+                <li><strong>Monitor daily:</strong> Check costs in Azure Portal every day</li>
+                <li><strong>Clean up regularly:</strong> Delete unused resources weekly</li>
+                <li><strong>Upgrade only when ready:</strong> You can use the free account for 30 days</li>
+              </ul>
+            </div>
+          </div>
+        </details>
+          <div class="mt-4 space-y-3">
+            <h4 class="font-semibold text-green-200">Monitor Usage and Costs:</h4>
+<pre class="bg-black/40 p-4 rounded-xl overflow-x-auto"><code># Check current quota usage
+az cognitiveservices account list-usage \
+  --name "your-openai-resource-name" \
+  --resource-group "rg-openai-lab"
+
+# Get cost analysis (requires billing reader role)
+az consumption usage list \
+  --start-date 2024-01-01 \
+  --end-date 2024-01-31 \
+  --output table
+</code></pre>
+
+            <h4 class="font-semibold text-blue-200 mt-4">Cost Optimization Tips:</h4>
+            <ul class="list-disc pl-6 space-y-2 text-slate-200/90">
+              <li><strong>Choose appropriate models:</strong> Use gpt-4o-mini for simpler tasks, reserve GPT-4 for complex reasoning</li>
+              <li><strong>Optimize prompts:</strong> Be concise but clear to reduce token usage</li>
+              <li><strong>Implement caching:</strong> Cache similar responses to avoid redundant API calls</li>
+              <li><strong>Set up alerts:</strong> Monitor spending and usage thresholds</li>
+            </ul>
+
+            <h4 class="font-semibold text-orange-200 mt-4">Token Estimation Code:</h4>
+<pre class="bg-black/40 p-4 rounded-xl overflow-x-auto"><code>import tiktoken
+
+def estimate_cost(messages, model="gpt-4o-mini"):
+    """Estimate cost before making API call."""
+    pricing = {
+        "gpt-4o-mini": {"input": 0.00015, "output": 0.0006},  # per 1K tokens
+        "gpt-4": {"input": 0.03, "output": 0.06},
+        "text-embedding-3-large": {"input": 0.00013, "output": 0}
+    }
+    
+    encoding = tiktoken.encoding_for_model("gpt-4")  # Use GPT-4 encoding as baseline
+    
+    total_tokens = 0
+    for message in messages:
+        total_tokens += len(encoding.encode(str(message)))
+    
+    if model in pricing:
+        input_cost = (total_tokens / 1000) * pricing[model]["input"]
+        # Estimate output tokens (rough approximation)
+        output_tokens = total_tokens * 0.3  # Assume 30% response length
+        output_cost = (output_tokens / 1000) * pricing[model]["output"]
+        
+        return {
+            "estimated_input_tokens": total_tokens,
+            "estimated_output_tokens": output_tokens,
+            "estimated_cost_usd": input_cost + output_cost
+        }
+    
+    return {"error": f"Pricing not available for model: {model}"}
+
+# Usage:
+messages = [{"role": "user", "content": "Explain quantum computing"}]
+cost_estimate = estimate_cost(messages)
+print(f"Estimated cost: ${cost_estimate['estimated_cost_usd']:.4f}")
+</code></pre>
+          </div>
+        </details>
+
+        <details class="bg-black/20 rounded-xl p-4">
+          <summary class="cursor-pointer select-none font-semibold text-lg">🛡️ Security & Compliance</summary>
+          <div class="mt-4 space-y-3">
+            <h4 class="font-semibold text-red-200">Security Best Practices:</h4>
+            <ul class="list-disc pl-6 space-y-2 text-slate-200/90">
+              <li><strong>Use Azure AD authentication</strong> (already implemented in this lab pack)</li>
+              <li><strong>Implement proper RBAC:</strong> Assign minimal required permissions</li>
+              <li><strong>Network security:</strong> Use private endpoints and VNet integration for production</li>
+              <li><strong>Data protection:</strong> Ensure sensitive data is not logged or cached</li>
+            </ul>
+
+            <h4 class="font-semibold text-blue-200 mt-4">Content Filtering Setup:</h4>
+<pre class="bg-black/40 p-4 rounded-xl overflow-x-auto"><code># Check content filtering settings
+az cognitiveservices account show \
+  --name "your-openai-resource-name" \
+  --resource-group "rg-openai-lab" \
+  --query "properties.contentFilter"
+
+# Content filtering in API calls
+response = client.chat.completions.create(
+    model=deployment,
+    messages=messages,
+    # Content filtering is automatic, check response for filter results
+)
+
+# Check if content was filtered
+if hasattr(response.choices[0], 'finish_reason'):
+    if response.choices[0].finish_reason == 'content_filter':
+        print("Content was filtered due to policy violation")
+</code></pre>
+          </div>
+        </details>
+
+        <details class="bg-black/20 rounded-xl p-4">
+          <summary class="cursor-pointer select-none font-semibold text-lg">🚀 Performance Optimization</summary>
+          <div class="mt-4 space-y-3">
+            <h4 class="font-semibold text-green-200">Optimization Strategies:</h4>
+            
+            <div class="bg-blue-900/30 p-4 rounded-lg">
+              <h5 class="font-semibold text-blue-200 mb-2">1. Request Batching & Async Processing:</h5>
+<pre class="bg-black/40 p-3 rounded-lg overflow-x-auto"><code>import asyncio
+from openai import AsyncOpenAI
+
+async def process_multiple_requests(client, request_list):
+    """Process multiple requests concurrently."""
+    async def single_request(messages, deployment):
+        return await client.chat.completions.create(
+            model=deployment,
+            messages=messages
+        )
+    
+    tasks = [single_request(req['messages'], req['deployment']) for req in request_list]
+    results = await asyncio.gather(*tasks)
+    return results
+
+# Usage
+async def main():
+    client = AsyncOpenAI(
+        base_url=f"{endpoint}/openai/v1/",
+        api_key=token_provider
+    )
+    
+    requests = [
+        {"messages": [{"role": "user", "content": "Question 1"}], "deployment": "chat-gpt4o-mini"},
+        {"messages": [{"role": "user", "content": "Question 2"}], "deployment": "chat-gpt4o-mini"}
+    ]
+    
+    results = await process_multiple_requests(client, requests)
+    return results
+</code></pre>
+            </div>
+
+            <div class="bg-purple-900/30 p-4 rounded-lg">
+              <h5 class="font-semibold text-purple-200 mb-2">2. Smart Caching Implementation:</h5>
+<pre class="bg-black/40 p-3 rounded-lg overflow-x-auto"><code>import hashlib
+import json
+import time
+
+class ResponseCache:
+    def __init__(self, ttl_seconds=3600):
+        self.cache = {}
+        self.ttl = ttl_seconds
+    
+    def _hash_request(self, messages, model):
+        """Create hash for caching key."""
+        cache_key = json.dumps({"messages": messages, "model": model}, sort_keys=True)
+        return hashlib.md5(cache_key.encode()).hexdigest()
+    
+    def get(self, messages, model):
+        """Get cached response if available and not expired."""
+        key = self._hash_request(messages, model)
+        if key in self.cache:
+            cached_item = self.cache[key]
+            if time.time() - cached_item['timestamp'] < self.ttl:
+                return cached_item['response']
+            else:
+                del self.cache[key]
+        return None
+    
+    def set(self, messages, model, response):
+        """Cache the response."""
+        key = self._hash_request(messages, model)
+        self.cache[key] = {
+            'response': response,
+            'timestamp': time.time()
+        }
+
+# Usage
+cache = ResponseCache(ttl_seconds=1800)  # 30 minutes
+
+def cached_openai_call(client, messages, model):
+    # Check cache first
+    cached_response = cache.get(messages, model)
+    if cached_response:
+        print("🎯 Cache hit!")
+        return cached_response
+    
+    # Make API call
+    response = client.chat.completions.create(model=model, messages=messages)
+    
+    # Cache the response
+    cache.set(messages, model, response)
+    return response
+</code></pre>
+            </div>
+          </div>
+        </details>
+
+        <details class="bg-black/20 rounded-xl p-4">
+          <summary class="cursor-pointer select-none font-semibold text-lg">📈 Testing & Validation Framework</summary>
+          <div class="mt-4 space-y-3">
+            <h4 class="font-semibold text-yellow-200">Automated Testing Suite:</h4>
+<pre class="bg-black/40 p-4 rounded-xl overflow-x-auto"><code>import pytest
+import asyncio
+from typing import List, Dict
+
+class OpenAITestSuite:
+    def __init__(self, client, deployment):
+        self.client = client
+        self.deployment = deployment
+        self.test_results = []
+    
+    def test_basic_response(self):
+        """Test basic functionality."""
+        response = self.client.chat.completions.create(
+            model=self.deployment,
+            messages=[{"role": "user", "content": "Say 'Hello, World!'"}]
+        )
+        
+        assert response.choices[0].message.content is not None
+        assert len(response.choices[0].message.content) > 0
+        return {"test": "basic_response", "status": "passed"}
+    
+    def test_response_time(self, max_time_ms=5000):
+        """Test response time is within acceptable limits."""
+        start_time = time.time()
+        
+        response = self.client.chat.completions.create(
+            model=self.deployment,
+            messages=[{"role": "user", "content": "Quick response test"}]
+        )
+        
+        response_time = (time.time() - start_time) * 1000
+        assert response_time < max_time_ms, f"Response too slow: {response_time}ms"
+        
+        return {"test": "response_time", "status": "passed", "time_ms": response_time}
+    
+    def test_content_quality(self):
+        """Test response quality indicators."""
+        response = self.client.chat.completions.create(
+            model=self.deployment,
+            messages=[{"role": "user", "content": "Explain what Azure OpenAI is in 2 sentences."}]
+        )
+        
+        content = response.choices[0].message.content
+        
+        # Quality checks
+        assert len(content.split()) >= 10, "Response too short"
+        assert "azure" in content.lower(), "Response doesn't mention Azure"
+        assert not any(err in content.lower() for err in ["error", "sorry", "cannot"]), "Response contains error indicators"
+        
+        return {"test": "content_quality", "status": "passed", "word_count": len(content.split())}
+    
+    def run_all_tests(self):
+        """Run all tests and return results."""
+        tests = [
+            self.test_basic_response,
+            self.test_response_time,
+            self.test_content_quality
+        ]
+        
+        results = []
+        for test in tests:
+            try:
+                result = test()
+                results.append(result)
+            except Exception as e:
+                results.append({"test": test.__name__, "status": "failed", "error": str(e)})
+        
+        return results
+
+# Usage
+test_suite = OpenAITestSuite(client, "chat-gpt4o-mini")
+test_results = test_suite.run_all_tests()
+
+for result in test_results:
+    print(f"✅ {result['test']}: {result['status']}")
+    if result['status'] == 'failed':
+        print(f"   Error: {result.get('error', 'Unknown error')}")
+</code></pre>
+          </div>
+        </details>
+      </div>
+
+      <h4 class="mt-6 font-semibold">Essential Commands Reference</h4>
+      <pre class="bg-black/40 p-4 rounded-xl overflow-x-auto"><code># Environment setup
+make venv                    # Create virtual environment
+make install                 # Install dependencies
+cp env.example .env         # Copy environment template
+
+# Run individual labs
+make run-chat               # Lab 1: Basic chat
+make run-stream            # Lab 2: Streaming
+make run-rag               # Lab 3: RAG demo
+make run-image             # Lab 4: Image generation
+make run-response          # Lab 5: Responses API
+
+# Monitoring & analysis
+az monitor metrics list     # Check Azure metrics
+az cost-management export  # Export cost data
+make test                  # Run test suite (if available)
+
+# Cleanup
+make clean                 # Clean environment
+az group delete --name rg-openai-lab  # Delete Azure resources</code></pre>
+      
+      <div class="mt-4 p-4 bg-green-900/30 border-l-4 border-green-500 rounded">
+        <h4 class="font-semibold text-green-200 mb-2">🎯 Next Steps for Production:</h4>
+        <ul class="list-disc pl-6 space-y-1 text-green-200/90">
+          <li>Set up proper CI/CD pipelines with automated testing</li>
+          <li>Implement comprehensive logging and monitoring</li>
+          <li>Configure alerts for cost thresholds and performance issues</li>
+          <li>Establish data governance and content filtering policies</li>
+          <li>Plan for disaster recovery and multi-region deployment</li>
+        </ul>
+      </div>
+    </section>
+
+    <footer class="text-center text-slate-400 py-10">
+      <p>© 2025 Azure OpenAI Lab Book • AAD-token version</p>
+    </footer>
+  </main>
+</body>
+</html>
